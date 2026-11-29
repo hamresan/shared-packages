@@ -20,6 +20,7 @@ from identity.public.errors import (
     SessionRefreshError,
     SessionRefreshRejectedError,
 )
+from identity.public.profile import PublicIdentityUserProfileWriter
 from identity.public.services import (
     ExternalIdentityAuthenticator,
     IdentityDataRetentionCleaner,
@@ -31,7 +32,6 @@ from identity.public.services import (
     SessionRefresher,
     SessionRevoker,
 )
-from identity.public.profile import PublicIdentityUserProfileWriter
 from identity.public.session_refresh import PublicSessionRefresher
 from identity.public.user_resolution import PublicIdentityUserResolver
 

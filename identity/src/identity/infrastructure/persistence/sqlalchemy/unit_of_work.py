@@ -106,10 +106,13 @@ class SqlAlchemyIdentityUnitOfWork(IdentityUnitOfWork):
         if self._session_context is not None:
             await self._session_context.__aexit__(exc_type, exc, traceback)
 
-    async def commit(self) -> None:
+    def _require_session(self) -> AsyncSession:
         if self._session is None:
             raise RuntimeError("Unit of work has not been entered")
-        await self._session.commit()
+        return self._session
+
+    async def commit(self) -> None:
+        await self._require_session().commit()
 
 
 class SqlAlchemyIdentityUnitOfWorkFactory:

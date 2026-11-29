@@ -1,11 +1,12 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
+from sqlalchemy import select
+
 from identity.application.contracts.database import AsyncSessionFactory
 from identity.domain import User
 from identity.infrastructure.persistence.sqlalchemy.mappers import UserMapper
 from identity.infrastructure.persistence.sqlalchemy.models import UserModel
-from sqlalchemy import select
 
 
 class PublicIdentityUserProfileWriter:

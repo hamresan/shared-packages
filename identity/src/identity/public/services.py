@@ -1,8 +1,6 @@
 from typing import Protocol
 from uuid import UUID
 
-from identity.domain import IdentityType, User
-
 from identity.application.dto import (
     AuthSessionResult,
     DataRetentionCleanupResult,
@@ -12,6 +10,7 @@ from identity.application.dto import (
     VerifyOtpCommand,
 )
 from identity.application.dto_external import AuthenticateExternalIdentityCommand
+from identity.domain import IdentityType, User
 
 
 class ExternalIdentityAuthenticator(Protocol):
