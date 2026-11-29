@@ -9,6 +9,7 @@ from identity_store_consumer_app.database import consumer_metadata, include_cons
 EXPECTED_TABLES = {
     "identity_users",
     "identity_user_identities",
+    "identity_external_identities",
     "identity_otp_challenges",
     "identity_sessions",
     "store_stores",
