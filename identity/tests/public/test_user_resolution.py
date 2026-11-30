@@ -3,12 +3,11 @@ from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from identity.domain import IdentityType
+from identity.domain import IdentityType, UserIdentity
 from identity.infrastructure.persistence.sqlalchemy.mappers import UserIdentityMapper
 from identity.infrastructure.persistence.sqlalchemy.repositories.user_identities import (
     SqlAlchemyUserIdentityRepository,
 )
-from identity.domain import UserIdentity
 from identity.public import PublicIdentityUserResolver
 
 

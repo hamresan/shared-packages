@@ -6,6 +6,37 @@ Identity owns OTP challenges, passwordless registration/login, session persisten
 
 OTP delivery is delegated through the public `NotificationSender` contract from `hamresan-notification`. Identity does not know about SMS providers, SMTP providers, queues, Redis, workers, reverse proxies, schedulers, or secret managers.
 
+## Optional transactional OTP issuance
+
+The existing direct notification path is unchanged by default. Hosts
+that need durable delivery may pass an
+`otp_issuance_unit_of_work_factory` in `IdentityModuleConfig`. The public
+`identity.otp_issuance` module exports `OtpDeliveryIntent`,
+`OtpIssuanceUnitOfWork` and `OtpIssuanceUnitOfWorkFactory`, as well as
+a SQLAlchemy factory and participant protocol. The SQLAlchemy factory
+binds the host's participant to the same active session that persists
+the challenge; Identity flushes the challenge before staging delivery
+and commits both together. Identity acquires the host-provided
+transaction-scoped lock before checking the current identity and
+cooldown; returning an existing challenge does not stage another intent.
+No direct NotificationSender call is made in the opt-in path.
+
+The host participant must serialize issuance for the normalized
+identity/type/purpose using the active transaction and must not commit,
+start a separate transaction, send externally or store sensitive data
+in plaintext. A successful API result means issuance was committed, not
+that email/SMS was delivered. The host owns encryption, durable storage,
+worker, expiry and consumption checks, retry, retention and transport
+configuration. The intent contains sensitive short-lived values;
+destination and code are excluded from its repr, not from arbitrary
+serialization. Never log or serialize the intent into unprotected
+storage. A host with another persistence implementation may supply
+its own factory satisfying the same atomicity and locking contract.
+No package migration, queue dependency, provider change or setting
+change is required for existing consumers. A PostgreSQL host's lock
+must be tested across real independent transactions; a process-local
+lock is not sufficient for distributed issuance.
+
 ## Features
 
 - Mobile and email identities.

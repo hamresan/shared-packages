@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from identity import IdentityModule, IdentityModuleConfig
 from identity.application.contracts.security_events import SecurityEventSink
+from identity.otp_issuance import OtpIssuanceUnitOfWorkFactory
 from tests.support.authentication import FakeAccessTokenAuthenticator
 from tests.support.database_contracts import IdentityTestDatabase
 from tests.support.integrations import FakeAccessTokenIssuer, FakeNotificationSender
@@ -23,6 +24,7 @@ class IdentityTestModuleBuilder:
         otp_resend_delay: timedelta = timedelta(seconds=60),
         otp_request_burst_limit: int = 5,
         otp_verify_requester_burst_limit: int = 60,
+        otp_issuance_unit_of_work_factory: OtpIssuanceUnitOfWorkFactory | None = None,
     ) -> IdentityModule:
         return IdentityModule(
             IdentityModuleConfig(
@@ -37,5 +39,6 @@ class IdentityTestModuleBuilder:
                 otp_resend_delay=otp_resend_delay,
                 otp_request_burst_limit=otp_request_burst_limit,
                 otp_verify_requester_burst_limit=otp_verify_requester_burst_limit,
+                otp_issuance_unit_of_work_factory=otp_issuance_unit_of_work_factory,
             )
         )

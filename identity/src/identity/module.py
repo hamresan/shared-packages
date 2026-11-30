@@ -5,6 +5,7 @@ from datetime import timedelta
 from notification.public import NotificationSender
 
 from identity.application.contracts.database import AsyncSessionFactory
+from identity.application.contracts.otp_issuance import OtpIssuanceUnitOfWorkFactory
 from identity.application.contracts.rate_limiting import RateLimiter, RateLimitRule
 from identity.application.contracts.security import AccessTokenIssuer
 from identity.application.contracts.security_events import SecurityEventSink
@@ -96,6 +97,7 @@ class IdentityModuleConfig:
     otp_verify_window: timedelta = timedelta(minutes=1)
     otp_verify_requester_burst_limit: int = 60
     otp_verify_requester_burst_window: timedelta = timedelta(minutes=1)
+    otp_issuance_unit_of_work_factory: OtpIssuanceUnitOfWorkFactory | None = None
 
 
 class IdentityModule:
@@ -178,6 +180,7 @@ class IdentityModule:
             rate_limit_policy=rate_limit_policy,
             security_event_sink=security_event_sink,
             security_event_factory=security_event_factory,
+            otp_issuance_unit_of_work_factory=config.otp_issuance_unit_of_work_factory,
         )
         self.otp_verifier = VerifyOtpService(
             unit_of_work_factory=self._unit_of_work_factory,

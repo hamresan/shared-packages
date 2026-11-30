@@ -1,4 +1,5 @@
 from identity.application.contracts.otp_delivery import OtpDelivery
+from identity.application.contracts.otp_issuance import OtpIssuanceUnitOfWorkFactory
 from identity.application.contracts.security import (
     Clock,
     IdentityNormalizer,
@@ -11,6 +12,7 @@ from identity.application.contracts.unit_of_work import IdentityUnitOfWorkFactor
 from identity.application.dto import RequestOtpCommand, RequestOtpResult
 from identity.application.errors import IdentityRateLimitExceededError
 from identity.application.factories.entities import OtpChallengeFactory
+from identity.application.otp_delivery_intent import OtpDeliveryIntent
 from identity.application.policies.otp_purpose import OtpPurposePolicy
 from identity.application.policies.otp_rate_limit import OtpRateLimitPolicy
 
@@ -30,9 +32,11 @@ class RequestOtpService:
         rate_limit_policy: OtpRateLimitPolicy,
         security_event_sink: SecurityEventSink,
         security_event_factory: SecurityEventFactory,
+        otp_issuance_unit_of_work_factory: OtpIssuanceUnitOfWorkFactory | None = None,
     ) -> None:
         self._unit_of_work_factory = unit_of_work_factory
         self._otp_delivery = otp_delivery
+        self._otp_issuance_unit_of_work_factory = otp_issuance_unit_of_work_factory
         self._clock = clock
         self._normalizer = normalizer
         self._code_generator = code_generator
@@ -59,7 +63,16 @@ class RequestOtpService:
             )
             raise
 
-        async with self._unit_of_work_factory() as uow:
+        issuance = (
+            self._otp_issuance_unit_of_work_factory()
+            if self._otp_issuance_unit_of_work_factory is not None
+            else None
+        )
+        async with issuance if issuance is not None else self._unit_of_work_factory() as uow:
+            if issuance is not None:
+                await issuance.lock_issuance(command.identity_type, destination, command.purpose)
+                # Lock acquisition may wait; evaluate cooldown and expiry afterwards.
+                now = self._clock.now()
             identity = await uow.identities.get_by_destination(command.identity_type, destination)
             self._purpose_policy.validate_identity_state(
                 command.purpose,
@@ -99,13 +112,26 @@ class RequestOtpService:
                 identity_id=identity.id if identity else None,
             )
             await uow.otp_challenges.add(challenge)
-            await self._otp_delivery.send(
-                identity_type=command.identity_type,
-                destination=destination,
-                code=code,
-                purpose=command.purpose,
-                locale=command.locale,
-            )
+            if issuance is not None:
+                await issuance.stage_delivery(
+                    OtpDeliveryIntent(
+                        challenge_id=challenge.id,
+                        identity_type=command.identity_type,
+                        destination=destination,
+                        code=code,
+                        purpose=command.purpose,
+                        locale=command.locale,
+                        expires_at=challenge.expires_at,
+                    )
+                )
+            else:
+                await self._otp_delivery.send(
+                    identity_type=command.identity_type,
+                    destination=destination,
+                    code=code,
+                    purpose=command.purpose,
+                    locale=command.locale,
+                )
             await uow.commit()
 
         return RequestOtpResult(
