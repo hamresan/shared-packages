@@ -162,6 +162,30 @@ provider_resolver = StaticNotificationProviderResolver(
 )
 ```
 
+### SMTP transport reliability
+
+`SmtpSettings.timeout_seconds` defaults to 10 seconds and accepts a finite,
+positive value. This is the blocking socket timeout passed to SMTP, not a
+total delivery deadline; DNS resolution and multiple SMTP operations can
+extend elapsed time. Existing settings and positional arguments remain valid.
+
+With `use_tls=True` (the default), STARTTLS uses the system trust store and
+requires certificate and hostname verification before authentication or
+message submission. Relays with self-signed or untrusted certificates or
+hostname mismatches will now fail. Provision a trusted certificate or
+configure the deployment's trusted CA store for private relays; do not
+disable verification as a workaround. The explicit `use_tls=False` path
+is unchanged for trusted local test relays, such as Mailpit. It does not
+provide transport confidentiality and is not suitable for sending credentials
+or sensitive messages across an untrusted network.
+
+Transport exceptions propagate to the host. SMTP acceptance does not prove
+inbox delivery; a disconnect or timeout can leave delivery uncertain.
+The provider does not retry or add a worker, outbox, or delivery policy.
+Hosts should classify errors and decide whether a retry is safe, avoid
+logging sensitive payloads or unsanitized SMTP responses, and manage
+end-to-end deadlines and delivery state independently.
+
 The host application must also supply its own `NotificationQueue` implementation:
 
 ```python
