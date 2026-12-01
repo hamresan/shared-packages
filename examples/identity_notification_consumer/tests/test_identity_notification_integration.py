@@ -1,6 +1,6 @@
 import httpx
 import pytest
-from identity import IdentityType, OtpPurpose, RequestOtpCommand, VerifyOtpCommand
+from identity import AuthSessionResult, IdentityType, OtpPurpose, RequestOtpCommand, VerifyOtpCommand
 
 from consumer_app import build_consumer_application
 
@@ -35,6 +35,7 @@ async def test_identity_notification_database_and_fastapi_integration() -> None:
             )
         )
 
+        assert isinstance(auth_result, AuthSessionResult)
         assert auth_result.access_token
         assert auth_result.refresh_token
 
