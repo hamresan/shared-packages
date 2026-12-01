@@ -35,10 +35,7 @@ async def test_failed_session_insert_rolls_back_registration(
     # Reject session inserts on the disposable PostgreSQL test database.
     async with postgres_database.session_factory() as session:
         await session.execute(
-            text(
-                "ALTER TABLE identity_sessions ADD CONSTRAINT test_reject_session "
-                "CHECK (false)"
-            )
+            text("ALTER TABLE identity_sessions ADD CONSTRAINT test_reject_session CHECK (false)")
         )
         await session.commit()
     try:
