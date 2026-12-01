@@ -4,6 +4,7 @@ from uuid import UUID
 from identity.application.dto import (
     AuthSessionResult,
     DataRetentionCleanupResult,
+    OtpVerificationResult,
     RefreshSessionCommand,
     RequestOtpCommand,
     RequestOtpResult,
@@ -25,7 +26,7 @@ class OtpRequester(Protocol):
 
 
 class OtpVerifier(Protocol):
-    async def execute(self, command: VerifyOtpCommand) -> AuthSessionResult: ...
+    async def execute(self, command: VerifyOtpCommand) -> OtpVerificationResult: ...
 
 
 class SessionRefresher(Protocol):
