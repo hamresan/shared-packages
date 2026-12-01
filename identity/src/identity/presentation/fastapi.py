@@ -13,6 +13,7 @@ from identity.presentation.request_metadata import (
 )
 from identity.presentation.schemas import (
     AuthSessionResponse,
+    OtpVerificationResponse,
     RefreshSessionRequest,
     RequestOtpRequest,
     RequestOtpResponse,
@@ -96,7 +97,9 @@ class VerifyOtpEndpoint:
     error_mapper: IdentityHttpErrorMapper
     metadata_resolver: RequestMetadataResolver
 
-    async def __call__(self, payload: VerifyOtpRequest, request: Request) -> AuthSessionResponse:
+    async def __call__(
+        self, payload: VerifyOtpRequest, request: Request
+    ) -> OtpVerificationResponse:
         metadata = self.metadata_resolver.resolve(request)
         try:
             result = await self.service.execute(
@@ -104,7 +107,7 @@ class VerifyOtpEndpoint:
             )
         except IdentityError as error:
             raise self.error_mapper.to_http_exception(error) from error
-        return self.response_mapper.from_auth_session_result(result)
+        return self.response_mapper.from_otp_verification_result(result)
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,7 +198,7 @@ class FastApiIdentityAdapter:
                 self.request_metadata_resolver,
             ),
             methods=["POST"],
-            response_model=AuthSessionResponse,
+            response_model=OtpVerificationResponse,
         )
         router.add_api_route(
             "/sessions/refresh",
