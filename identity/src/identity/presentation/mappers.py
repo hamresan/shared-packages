@@ -2,8 +2,8 @@ from identity.application.dto import (
     AuthSessionResult,
     CompleteRegistrationCommand,
     OtpVerificationResult,
-    RegistrationRequiredResult,
     RefreshSessionCommand,
+    RegistrationRequiredResult,
     RequestOtpCommand,
     RequestOtpResult,
     VerifyOtpCommand,
@@ -11,12 +11,12 @@ from identity.application.dto import (
 from identity.domain import OtpPurpose
 from identity.presentation.request_metadata import RequestMetadata
 from identity.presentation.schemas import (
-    AuthSessionResponse,
     AuthenticatedOtpResponse,
+    AuthSessionResponse,
     CompleteRegistrationRequest,
     OtpVerificationResponse,
-    RegistrationRequiredResponse,
     RefreshSessionRequest,
+    RegistrationRequiredResponse,
     RequestOtpRequest,
     RequestOtpResponse,
     VerifyOtpRequest,
