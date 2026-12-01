@@ -6,7 +6,7 @@ from identity.application.registration.credentials import (
     RegistrationCredentialService,
     RegistrationProof,
 )
-from identity.domain import OtpChallenge
+from identity.domain import OtpChallenge, OtpPurpose
 
 
 class RegistrationContinuation:
@@ -23,7 +23,8 @@ class RegistrationContinuation:
         self, challenge: OtpChallenge, now: datetime
     ) -> tuple[OtpChallenge, str]:
         if (
-            challenge.consumed_at is not None
+            challenge.purpose is not OtpPurpose.AUTHENTICATION
+            or challenge.consumed_at is not None
             or challenge.registration_secret_hash is not None
             or challenge.user_id is not None
             or challenge.identity_id is not None
@@ -46,7 +47,8 @@ class RegistrationContinuation:
         self, challenge: OtpChallenge, token: str, now: datetime
     ) -> OtpChallenge:
         if (
-            challenge.verified_at is None
+            challenge.purpose is not OtpPurpose.AUTHENTICATION
+            or challenge.verified_at is None
             or challenge.consumed_at is None
             or challenge.registration_secret_hash is None
             or challenge.registration_expires_at is None
