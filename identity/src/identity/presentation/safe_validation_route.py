@@ -1,4 +1,4 @@
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable, Coroutine
 
 from fastapi import HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
@@ -8,7 +8,7 @@ from fastapi.routing import APIRoute
 class SafeCredentialValidationRoute(APIRoute):
     """Do not echo submitted secrets or arbitrary extra input in validation errors."""
 
-    def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
+    def get_route_handler(self) -> Callable[[Request], Coroutine[object, object, Response]]:
         handler = super().get_route_handler()
 
         async def handle(request: Request) -> Response:
