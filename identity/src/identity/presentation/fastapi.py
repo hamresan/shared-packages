@@ -12,8 +12,8 @@ from identity.presentation.request_metadata import (
     RequestMetadataResolver,
 )
 from identity.presentation.schemas import (
-    AuthSessionResponse,
     AuthenticatedOtpResponse,
+    AuthSessionResponse,
     CompleteRegistrationRequest,
     OtpVerificationResponse,
     RefreshSessionRequest,
@@ -180,7 +180,6 @@ class FastApiIdentityAdapter:
     request_metadata_resolver: RequestMetadataResolver = field(
         default_factory=DirectRequestMetadataResolver
     )
-
     registration_completer: RegistrationCompleter | None = None
 
     def router(self) -> APIRouter:
