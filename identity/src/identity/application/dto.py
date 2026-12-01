@@ -9,7 +9,7 @@ from identity.domain import IdentityType, OtpPurpose
 class RequestOtpCommand:
     identity_type: IdentityType
     destination: str
-    purpose: OtpPurpose
+    purpose: OtpPurpose = OtpPurpose.AUTHENTICATION
     locale: str = "en"
     ip_address: str | None = None
 
