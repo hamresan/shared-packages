@@ -13,6 +13,8 @@ from identity.presentation.request_metadata import (
 )
 from identity.presentation.schemas import (
     AuthSessionResponse,
+    AuthenticatedOtpResponse,
+    CompleteRegistrationRequest,
     OtpVerificationResponse,
     RefreshSessionRequest,
     RequestOtpRequest,
@@ -26,6 +28,7 @@ from identity.public import (
     AuthenticatedPrincipal,
     OtpRequester,
     OtpVerifier,
+    RegistrationCompleter,
     SessionBulkRevoker,
     SessionRefresher,
     SessionRevoker,
@@ -111,6 +114,28 @@ class VerifyOtpEndpoint:
 
 
 @dataclass(frozen=True, slots=True)
+class CompleteRegistrationEndpoint:
+    service: RegistrationCompleter
+    request_mapper: IdentityRequestMapper
+    response_mapper: IdentityResponseMapper
+    error_mapper: IdentityHttpErrorMapper
+    metadata_resolver: RequestMetadataResolver
+
+    async def __call__(
+        self, payload: CompleteRegistrationRequest, request: Request, response: Response
+    ) -> AuthenticatedOtpResponse:
+        metadata = self.metadata_resolver.resolve(request)
+        try:
+            result = await self.service.execute(
+                self.request_mapper.to_complete_registration_command(payload, metadata)
+            )
+        except IdentityError as error:
+            raise self.error_mapper.to_http_exception(error) from error
+        response.headers["Cache-Control"] = "no-store"
+        return self.response_mapper.from_authenticated_session_result(result)
+
+
+@dataclass(frozen=True, slots=True)
 class RefreshSessionEndpoint:
     service: SessionRefresher
     request_mapper: IdentityRequestMapper
@@ -156,6 +181,8 @@ class FastApiIdentityAdapter:
         default_factory=DirectRequestMetadataResolver
     )
 
+    registration_completer: RegistrationCompleter | None = None
+
     def router(self) -> APIRouter:
         request_mapper = IdentityRequestMapper()
         response_mapper = IdentityResponseMapper()
@@ -200,6 +227,19 @@ class FastApiIdentityAdapter:
             methods=["POST"],
             response_model=OtpVerificationResponse,
         )
+        if self.registration_completer is not None:
+            router.add_api_route(
+                "/registration/complete",
+                CompleteRegistrationEndpoint(
+                    self.registration_completer,
+                    request_mapper,
+                    response_mapper,
+                    error_mapper,
+                    self.request_metadata_resolver,
+                ),
+                methods=["POST"],
+                response_model=AuthenticatedOtpResponse,
+            )
         router.add_api_route(
             "/sessions/refresh",
             RefreshSessionEndpoint(
