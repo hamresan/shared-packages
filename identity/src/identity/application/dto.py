@@ -47,6 +47,14 @@ class RegistrationRequiredResult:
     registration_token_expires_at: datetime
 
 
+@dataclass(frozen=True, slots=True)
+class CompleteRegistrationCommand:
+    registration_token: str = field(repr=False)
+    full_name: str
+    device_info: str | None = None
+    ip_address: str | None = None
+
+
 OtpVerificationResult = AuthSessionResult | RegistrationRequiredResult
 
 
