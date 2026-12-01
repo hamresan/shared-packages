@@ -15,7 +15,10 @@ from identity.application.errors import (
 )
 from identity.application.factories.entities import SessionFactory, UserRegistrationFactory
 from identity.application.policies.otp_rate_limit import OtpRateLimitPolicy
-from identity.application.registration import RegistrationContinuation, RegistrationCredentialService
+from identity.application.registration import (
+    RegistrationContinuation,
+    RegistrationCredentialService,
+)
 from identity.domain import IdentityType, OtpPurpose
 
 
