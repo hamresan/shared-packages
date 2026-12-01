@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
@@ -39,6 +39,15 @@ class AuthSessionResult:
     refresh_token: str
     refresh_token_expires_at: datetime
     purpose: OtpPurpose | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RegistrationRequiredResult:
+    registration_token: str = field(repr=False)
+    registration_token_expires_at: datetime
+
+
+OtpVerificationResult = AuthSessionResult | RegistrationRequiredResult
 
 
 @dataclass(frozen=True, slots=True)
