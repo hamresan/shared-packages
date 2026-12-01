@@ -24,6 +24,13 @@ class OtpChallengeMapper:
             verified_at=self._datetime_mapper.to_domain_optional(model.verified_at),
             consumed_at=self._datetime_mapper.to_domain_optional(model.consumed_at),
             created_at=self._datetime_mapper.to_domain(model.created_at),
+            registration_secret_hash=model.registration_secret_hash,
+            registration_expires_at=self._datetime_mapper.to_domain_optional(
+                model.registration_expires_at
+            ),
+            registration_consumed_at=self._datetime_mapper.to_domain_optional(
+                model.registration_consumed_at
+            ),
         )
 
     def to_model(self, entity: OtpChallenge) -> OtpChallengeModel:
@@ -43,4 +50,7 @@ class OtpChallengeMapper:
             verified_at=entity.verified_at,
             consumed_at=entity.consumed_at,
             created_at=entity.created_at,
+            registration_secret_hash=entity.registration_secret_hash,
+            registration_expires_at=entity.registration_expires_at,
+            registration_consumed_at=entity.registration_consumed_at,
         )
