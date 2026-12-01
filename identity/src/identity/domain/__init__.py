@@ -19,6 +19,7 @@ class IdentityType(StrEnum):
 class OtpPurpose(StrEnum):
     REGISTRATION = "registration"
     LOGIN = "login"
+    AUTHENTICATION = "authentication"
     VERIFY_EMAIL = "verify_email"
     CHANGE_EMAIL = "change_email"
     CHANGE_MOBILE = "change_mobile"
