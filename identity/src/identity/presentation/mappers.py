@@ -1,5 +1,6 @@
 from identity.application.dto import (
     AuthSessionResult,
+    CompleteRegistrationCommand,
     OtpVerificationResult,
     RegistrationRequiredResult,
     RefreshSessionCommand,
@@ -12,6 +13,7 @@ from identity.presentation.request_metadata import RequestMetadata
 from identity.presentation.schemas import (
     AuthSessionResponse,
     AuthenticatedOtpResponse,
+    CompleteRegistrationRequest,
     OtpVerificationResponse,
     RegistrationRequiredResponse,
     RefreshSessionRequest,
@@ -48,6 +50,18 @@ class IdentityRequestMapper:
             ip_address=metadata.ip_address,
         )
 
+    def to_complete_registration_command(
+        self,
+        request: CompleteRegistrationRequest,
+        metadata: RequestMetadata,
+    ) -> CompleteRegistrationCommand:
+        return CompleteRegistrationCommand(
+            registration_token=request.registration_token.get_secret_value(),
+            full_name=request.full_name,
+            device_info=metadata.device_info,
+            ip_address=metadata.ip_address,
+        )
+
     def to_refresh_session_command(
         self,
         request: RefreshSessionRequest,
@@ -78,8 +92,20 @@ class IdentityResponseMapper:
             )
         session = self.from_auth_session_result(result)
         if result.purpose is OtpPurpose.AUTHENTICATION:
-            return AuthenticatedOtpResponse(**session.model_dump())
+            return self.from_authenticated_session_result(result)
         return session
+
+    def from_authenticated_session_result(
+        self, result: AuthSessionResult
+    ) -> AuthenticatedOtpResponse:
+        return AuthenticatedOtpResponse(
+            user_id=result.user_id,
+            session_id=result.session_id,
+            access_token=result.access_token,
+            access_token_expires_at=result.access_token_expires_at,
+            refresh_token=result.refresh_token,
+            refresh_token_expires_at=result.refresh_token_expires_at,
+        )
 
     def from_auth_session_result(self, result: AuthSessionResult) -> AuthSessionResponse:
         return AuthSessionResponse(
