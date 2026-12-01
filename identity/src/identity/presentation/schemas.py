@@ -6,14 +6,16 @@ from pydantic import BaseModel, Field
 
 from identity.domain import IdentityType, OtpPurpose
 
-SupportedOtpPurpose = Literal[OtpPurpose.REGISTRATION, OtpPurpose.LOGIN]
+SupportedOtpPurpose = Literal[
+    OtpPurpose.REGISTRATION, OtpPurpose.LOGIN, OtpPurpose.AUTHENTICATION
+]
 MAX_REFRESH_TOKEN_LENGTH = 256
 
 
 class RequestOtpRequest(BaseModel):
     identity_type: IdentityType
     destination: str = Field(min_length=3, max_length=320)
-    purpose: SupportedOtpPurpose
+    purpose: SupportedOtpPurpose = OtpPurpose.AUTHENTICATION
     locale: str = Field(default="en", min_length=2, max_length=16)
 
 
