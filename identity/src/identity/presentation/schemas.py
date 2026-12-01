@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from identity.domain import IdentityType, OtpPurpose
 
@@ -53,6 +53,13 @@ class RegistrationRequiredResponse(BaseModel):
 OtpVerificationResponse = (
     AuthenticatedOtpResponse | RegistrationRequiredResponse | AuthSessionResponse
 )
+
+
+class CompleteRegistrationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    registration_token: SecretStr = Field(min_length=32, max_length=256)
+    full_name: str = Field(min_length=1, max_length=160)
 
 
 class RefreshSessionRequest(BaseModel):
