@@ -4,6 +4,7 @@ from typing import cast
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from identity.domain import OtpPurpose
 from identity.presentation.fastapi import FastApiIdentityAdapter
 from identity.presentation.request_metadata import RequestMetadata
 from identity.presentation.schemas import MAX_REFRESH_TOKEN_LENGTH
@@ -208,3 +209,17 @@ def test_revoke_all_uses_authenticated_user() -> None:
 
     assert response.status_code == 204
     assert context.session_bulk_revoker.user_id is not None
+
+
+def test_request_otp_defaults_to_unified_authentication() -> None:
+    context = build_client()
+    response = context.client.post(
+        "/identity/otp/request",
+        json={"identity_type": "email", "destination": "user@example.com"},
+    )
+    assert response.status_code == 202
+    assert context.otp_requester.command is not None
+    assert context.otp_requester.command.purpose is OtpPurpose.AUTHENTICATION
+    assert set(response.json()) == {
+        "challenge_id", "expires_at", "resend_available_at"
+    }
