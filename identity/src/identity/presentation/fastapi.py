@@ -11,6 +11,7 @@ from identity.presentation.request_metadata import (
     DirectRequestMetadataResolver,
     RequestMetadataResolver,
 )
+from identity.presentation.safe_validation_route import SafeCredentialValidationRoute
 from identity.presentation.schemas import (
     AuthenticatedOtpResponse,
     AuthSessionResponse,
@@ -101,7 +102,7 @@ class VerifyOtpEndpoint:
     metadata_resolver: RequestMetadataResolver
 
     async def __call__(
-        self, payload: VerifyOtpRequest, request: Request
+        self, payload: VerifyOtpRequest, request: Request, response: Response
     ) -> OtpVerificationResponse:
         metadata = self.metadata_resolver.resolve(request)
         try:
@@ -110,6 +111,7 @@ class VerifyOtpEndpoint:
             )
         except IdentityError as error:
             raise self.error_mapper.to_http_exception(error) from error
+        response.headers["Cache-Control"] = "no-store"
         return self.response_mapper.from_otp_verification_result(result)
 
 
@@ -225,6 +227,7 @@ class FastApiIdentityAdapter:
             ),
             methods=["POST"],
             response_model=OtpVerificationResponse,
+            route_class_override=SafeCredentialValidationRoute,
         )
         if self.registration_completer is not None:
             router.add_api_route(
@@ -238,6 +241,7 @@ class FastApiIdentityAdapter:
                 ),
                 methods=["POST"],
                 response_model=AuthenticatedOtpResponse,
+                route_class_override=SafeCredentialValidationRoute,
             )
         router.add_api_route(
             "/sessions/refresh",
