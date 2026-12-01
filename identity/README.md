@@ -6,6 +6,18 @@ Identity owns OTP challenges, passwordless registration/login, session persisten
 
 OTP delivery is delegated through the public `NotificationSender` contract from `hamresan-notification`. Identity does not know about SMS providers, SMTP providers, queues, Redis, workers, reverse proxies, schedulers, or secret managers.
 
+
+## Planned unified passwordless authentication
+
+Status: implementation in progress; not released. Existing explicit registration/login APIs remain supported.
+
+The client requests an email OTP without selecting login or registration (an omitted purpose selects the unified authentication flow). The request response contains only challenge_id, expires_at and resend_available_at, irrespective of account existence. After OTP verification, an active existing account receives an ordinary session with status authenticated. An unknown email receives status registration_required and a short-lived single-use opaque registration_token, without creating a User or issuing an access/refresh token. POST /identity/registration/complete accepts registration_token and full_name, creates an active user and verified identity and returns an authenticated session. The verified email is derived exclusively from server-side proof, never from completion input. Closing the form permits restarting with a new OTP.
+
+Security requirements: consume OTP atomically on successful verification; store only a hash of the registration credential, bind it to the verified challenge/destination, enforce expiry and single use under a transaction lock, and create identity/user/session atomically. Recheck identity uniqueness and active status under concurrency; never silently sign in via a registration credential if the account appeared concurrently. Preserve requester/destination abuse limits, transactional delivery, metadata trust and legacy response contracts. Registration credentials must not authenticate ordinary protected routes. Expired/abandoned proofs are eligible for bounded cleanup; no unverified User records are created. Do not expose account existence before OTP verification in the unified path. No Notification package change is anticipated.
+
+Acceptance: existing auth regression suite, new and existing email paths, wrong/expired/replayed OTP and registration credential, concurrent completion, disabled/suspended users, transactional rollback, cleanup, API schema and host PostgreSQL/outbox integration. Host owns Alembic migration history. Release only after tests and review.
+
+
 ## Optional transactional OTP issuance
 
 The existing direct notification path is unchanged by default. Hosts
