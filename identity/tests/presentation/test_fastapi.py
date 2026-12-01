@@ -282,3 +282,17 @@ def test_complete_registration_maps_service_errors(error: Exception, expected_st
     )
     assert response.status_code == expected_status
     assert "access_token" not in response.json()
+
+
+def test_registration_validation_does_not_echo_secrets() -> None:
+    context = build_client()
+    secret = "private-registration-token-" * 12
+    response = context.client.post(
+        "/identity/registration/complete",
+        json={"registration_token": secret, "full_name": "User"},
+    )
+    assert response.status_code == 422
+    assert secret not in response.text
+    assert response.json() == {"detail": "Invalid authentication request"}
+    assert response.headers["Cache-Control"] == "no-store"
+    assert context.registration_completer.command is None
