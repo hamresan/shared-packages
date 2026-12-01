@@ -40,6 +40,21 @@ class AuthSessionResponse(BaseModel):
     refresh_token_expires_at: datetime
 
 
+class AuthenticatedOtpResponse(AuthSessionResponse):
+    status: Literal["authenticated"] = "authenticated"
+
+
+class RegistrationRequiredResponse(BaseModel):
+    status: Literal["registration_required"] = "registration_required"
+    registration_token: str
+    registration_token_expires_at: datetime
+
+
+OtpVerificationResponse = (
+    AuthenticatedOtpResponse | RegistrationRequiredResponse | AuthSessionResponse
+)
+
+
 class RefreshSessionRequest(BaseModel):
     refresh_token: str = Field(min_length=32, max_length=MAX_REFRESH_TOKEN_LENGTH)
 
