@@ -3,7 +3,12 @@ from uuid import uuid4
 
 import pytest
 
-from identity.application.dto import RefreshSessionCommand, RequestOtpCommand, VerifyOtpCommand
+from identity.application.dto import (
+    AuthSessionResult,
+    RefreshSessionCommand,
+    RequestOtpCommand,
+    VerifyOtpCommand,
+)
 from identity.application.errors import (
     IdentityAlreadyRegisteredError,
     IdentityNotRegisteredError,
@@ -43,6 +48,7 @@ async def test_registration_login_refresh_and_revoke_flow() -> None:
                 ip_address="127.0.0.1",
             )
         )
+        assert isinstance(registered, AuthSessionResult)
 
         login = await module.otp_requester.execute(
             RequestOtpCommand(
@@ -57,6 +63,7 @@ async def test_registration_login_refresh_and_revoke_flow() -> None:
                 code=latest_otp(sender),
             )
         )
+        assert isinstance(logged_in, AuthSessionResult)
         refreshed = await module.session_refresher.execute(
             RefreshSessionCommand(refresh_token=logged_in.refresh_token)
         )

@@ -1,6 +1,6 @@
 import pytest
 
-from identity.application.dto import RequestOtpCommand, VerifyOtpCommand
+from identity.application.dto import AuthSessionResult, RequestOtpCommand, VerifyOtpCommand
 from identity.application.errors import InactiveUserError
 from identity.domain import IdentityType, OtpPurpose, UserStatus
 from tests.support.database import SqliteIdentityDatabase
@@ -33,6 +33,7 @@ async def test_login_rejects_non_active_user(status: UserStatus) -> None:
                 full_name="Status Test User",
             )
         )
+        assert isinstance(registered, AuthSessionResult)
         await status_updater.set_status(registered.user_id, status)
 
         login = await module.otp_requester.execute(

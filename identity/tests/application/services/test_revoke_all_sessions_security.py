@@ -1,7 +1,12 @@
 import pytest
 
 from identity.application.contracts.security_events import SecurityEventName
-from identity.application.dto import RefreshSessionCommand, RequestOtpCommand, VerifyOtpCommand
+from identity.application.dto import (
+    AuthSessionResult,
+    RefreshSessionCommand,
+    RequestOtpCommand,
+    VerifyOtpCommand,
+)
 from identity.application.errors import InvalidRefreshTokenError
 from identity.domain import IdentityType, OtpPurpose
 from tests.support.database import SqliteIdentityDatabase
@@ -39,6 +44,7 @@ async def test_revoke_all_sessions_invalidates_every_user_session() -> None:
                 full_name="Recovery User",
             )
         )
+        assert isinstance(first_session, AuthSessionResult)
 
         login = await module.otp_requester.execute(
             RequestOtpCommand(
@@ -53,6 +59,7 @@ async def test_revoke_all_sessions_invalidates_every_user_session() -> None:
                 code=latest_otp(sender),
             )
         )
+        assert isinstance(second_session, AuthSessionResult)
 
         await module.session_bulk_revoker.execute(first_session.user_id)
 

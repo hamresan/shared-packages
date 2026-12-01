@@ -8,6 +8,7 @@ import pytest
 from identity.application.contracts.security import RefreshTokenGenerator, SecretHasher
 from identity.application.errors import InvalidOtpError
 from identity.application.registration import RegistrationCredentialService
+from tests.support.registration_credentials import credential_hash, credential_matches
 
 
 @pytest.fixture
@@ -15,8 +16,8 @@ def credentials() -> RegistrationCredentialService:
     generator = Mock(spec=RefreshTokenGenerator)
     generator.generate.return_value = "opaque-secret"
     hasher = Mock(spec=SecretHasher)
-    hasher.hash.side_effect = lambda value: f"hash:{value}"
-    hasher.verify.side_effect = lambda value, digest: digest == f"hash:{value}"
+    hasher.hash.side_effect = credential_hash
+    hasher.verify.side_effect = credential_matches
     return RegistrationCredentialService(
         generator=generator, hasher=hasher, ttl=timedelta(minutes=10)
     )
