@@ -4,13 +4,14 @@ from identity.application.contracts.repositories import UserIdentityRepository, 
 from identity.application.errors import (
     IdentityAlreadyRegisteredError,
     IdentityNotRegisteredError,
+    InvalidOtpError,
     OtpChallengeNotFoundError,
     RegistrationNameRequiredError,
     UnsupportedOtpPurposeError,
 )
 from identity.application.factories.entities import UserRegistrationFactory
 from identity.application.policies.user_status import UserStatusPolicy
-from identity.domain import OtpChallenge, OtpPurpose, User
+from identity.domain import IdentityType, OtpChallenge, OtpPurpose, User
 
 
 class VerifiedOtpUserResolver:
@@ -31,7 +32,21 @@ class VerifiedOtpUserResolver:
         challenge: OtpChallenge,
         full_name: str | None,
         now: datetime,
-    ) -> User:
+    ) -> User | None:
+        if challenge.purpose is OtpPurpose.AUTHENTICATION:
+            if challenge.identifier_type is not IdentityType.EMAIL:
+                raise InvalidOtpError("Invalid authentication challenge")
+            identity = await identities.get_by_destination(
+                challenge.identifier_type, challenge.normalized_destination
+            )
+            if identity is None:
+                return None
+            user = await users.get(identity.user_id)
+            if user is None:
+                raise OtpChallengeNotFoundError("OTP challenge user was not found")
+            self._user_status_policy.ensure_active(user)
+            return user
+
         if challenge.purpose is OtpPurpose.REGISTRATION:
             if challenge.user_id is not None:
                 raise IdentityAlreadyRegisteredError("Identity is already registered")

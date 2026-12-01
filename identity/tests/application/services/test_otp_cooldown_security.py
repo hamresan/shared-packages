@@ -1,7 +1,7 @@
 import pytest
 
 from identity import IdentityModule
-from identity.application.dto import RequestOtpCommand, VerifyOtpCommand
+from identity.application.dto import AuthSessionResult, RequestOtpCommand, VerifyOtpCommand
 from identity.domain import IdentityType, OtpPurpose
 from tests.support.database import SqliteIdentityDatabase
 from tests.support.integrations import FakeNotificationSender
@@ -77,6 +77,7 @@ async def test_repeated_login_request_returns_same_active_challenge_without_rese
                 code=latest_otp(sender),
             )
         )
+        assert isinstance(authenticated, AuthSessionResult)
         assert authenticated.user_id is not None
     finally:
         await database.close()

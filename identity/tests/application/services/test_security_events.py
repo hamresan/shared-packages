@@ -1,7 +1,12 @@
 import pytest
 
 from identity.application.contracts.security_events import SecurityEventName
-from identity.application.dto import RefreshSessionCommand, RequestOtpCommand, VerifyOtpCommand
+from identity.application.dto import (
+    AuthSessionResult,
+    RefreshSessionCommand,
+    RequestOtpCommand,
+    VerifyOtpCommand,
+)
 from identity.application.errors import InvalidOtpError, RefreshTokenReuseError
 from identity.domain import IdentityType, OtpPurpose
 from tests.support.database import SqliteIdentityDatabase
@@ -44,6 +49,7 @@ async def test_failed_otp_and_session_revoke_emit_security_events() -> None:
                 full_name="Security Events",
             )
         )
+        assert isinstance(session, AuthSessionResult)
         await module.session_revoker.execute(session.refresh_token)
 
         assert [event.name for event in events.events] == [
@@ -80,6 +86,7 @@ async def test_refresh_reuse_emits_security_event() -> None:
                 full_name="Reuse Events",
             )
         )
+        assert isinstance(session, AuthSessionResult)
 
         await module.session_refresher.execute(
             RefreshSessionCommand(refresh_token=session.refresh_token)

@@ -1,6 +1,11 @@
 import pytest
 
-from identity.application.dto import RefreshSessionCommand, RequestOtpCommand, VerifyOtpCommand
+from identity.application.dto import (
+    AuthSessionResult,
+    RefreshSessionCommand,
+    RequestOtpCommand,
+    VerifyOtpCommand,
+)
 from identity.application.errors import InvalidRefreshTokenError, RefreshTokenReuseError
 from identity.domain import IdentityType, OtpPurpose
 from tests.support.database import SqliteIdentityDatabase
@@ -39,6 +44,7 @@ async def test_refresh_token_reuse_revokes_active_family() -> None:
                 full_name="Refresh Security",
             )
         )
+        assert isinstance(authenticated, AuthSessionResult)
         rotated = await module.session_refresher.execute(
             RefreshSessionCommand(refresh_token=authenticated.refresh_token)
         )
@@ -85,6 +91,7 @@ async def test_refresh_token_remains_valid_during_hmac_key_rotation() -> None:
                 full_name="Rotation Test",
             )
         )
+        assert isinstance(authenticated, AuthSessionResult)
 
         rotated_module = IdentityTestModuleBuilder().build(
             database,

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
@@ -9,7 +9,7 @@ from identity.domain import IdentityType, OtpPurpose
 class RequestOtpCommand:
     identity_type: IdentityType
     destination: str
-    purpose: OtpPurpose
+    purpose: OtpPurpose = OtpPurpose.AUTHENTICATION
     locale: str = "en"
     ip_address: str | None = None
 
@@ -39,6 +39,23 @@ class AuthSessionResult:
     refresh_token: str
     refresh_token_expires_at: datetime
     purpose: OtpPurpose | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RegistrationRequiredResult:
+    registration_token: str = field(repr=False)
+    registration_token_expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class CompleteRegistrationCommand:
+    registration_token: str = field(repr=False)
+    full_name: str
+    device_info: str | None = None
+    ip_address: str | None = None
+
+
+OtpVerificationResult = AuthSessionResult | RegistrationRequiredResult
 
 
 @dataclass(frozen=True, slots=True)

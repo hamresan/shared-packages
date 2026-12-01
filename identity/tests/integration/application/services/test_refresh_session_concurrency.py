@@ -41,6 +41,7 @@ async def test_concurrent_refresh_allows_single_rotation_and_revokes_family_on_r
             full_name="H2 Concurrency Test",
         )
     )
+    assert isinstance(authenticated, AuthSessionResult)
     family_id = await inspector.get_session_family_id(authenticated.session_id)
     command = RefreshSessionCommand(refresh_token=authenticated.refresh_token)
 
@@ -90,6 +91,7 @@ async def test_refresh_rotation_preserves_absolute_family_expiration(
             full_name="H2 Family Expiry Test",
         )
     )
+    assert isinstance(authenticated, AuthSessionResult)
     original_family_expires_at = await inspector.get_session_family_expires_at(
         authenticated.session_id
     )

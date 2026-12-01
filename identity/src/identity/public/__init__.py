@@ -6,8 +6,11 @@ from uuid import UUID
 from identity.application.contracts.security import AccessTokenIssuer, IssuedAccessToken
 from identity.application.dto import (
     AuthSessionResult,
+    CompleteRegistrationCommand,
     DataRetentionCleanupResult,
+    OtpVerificationResult,
     RefreshSessionCommand,
+    RegistrationRequiredResult,
     RequestOtpCommand,
     RequestOtpResult,
     VerifyOtpCommand,
@@ -28,6 +31,7 @@ from identity.public.services import (
     IdentityUserResolver,
     OtpRequester,
     OtpVerifier,
+    RegistrationCompleter,
     SessionBulkRevoker,
     SessionRefresher,
     SessionRevoker,
@@ -61,6 +65,7 @@ class IdentityPublicApi:
     data_retention_cleaner: IdentityDataRetentionCleaner
     user_resolver: IdentityUserResolver
     user_profile_writer: IdentityUserProfileWriter
+    registration_completer: RegistrationCompleter | None = None
 
 
 __all__ = [
@@ -69,6 +74,8 @@ __all__ = [
     "AccessTokenIssuer",
     "AuthenticateExternalIdentityCommand",
     "AuthSessionResult",
+    "CompleteRegistrationCommand",
+    "RegistrationCompleter",
     "AuthenticatedPrincipal",
     "DataRetentionCleanupResult",
     "ExternalIdentityAuthenticationError",
@@ -82,6 +89,8 @@ __all__ = [
     "OtpPurpose",
     "OtpRequester",
     "OtpVerifier",
+    "OtpVerificationResult",
+    "RegistrationRequiredResult",
     "RefreshSessionCommand",
     "RequestOtpCommand",
     "RequestOtpResult",

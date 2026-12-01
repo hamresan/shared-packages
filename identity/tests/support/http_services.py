@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 
 from identity.application.dto import (
     AuthSessionResult,
+    CompleteRegistrationCommand,
     RefreshSessionCommand,
     RequestOtpCommand,
     RequestOtpResult,
@@ -31,6 +32,18 @@ class FakeOtpVerifier:
 
     async def execute(self, command: VerifyOtpCommand) -> AuthSessionResult:
         self.command = command
+        return build_auth_result()
+
+
+class FakeRegistrationCompleter:
+    def __init__(self) -> None:
+        self.command: CompleteRegistrationCommand | None = None
+        self.error: Exception | None = None
+
+    async def execute(self, command: CompleteRegistrationCommand) -> AuthSessionResult:
+        self.command = command
+        if self.error is not None:
+            raise self.error
         return build_auth_result()
 
 

@@ -9,14 +9,21 @@ from identity.application.contracts.security import (
 from identity.application.contracts.security_event_factory import SecurityEventFactory
 from identity.application.contracts.security_events import SecurityEventSink
 from identity.application.contracts.unit_of_work import IdentityUnitOfWorkFactory
-from identity.application.dto import AuthSessionResult, VerifyOtpCommand
+from identity.application.dto import (
+    AuthSessionResult,
+    OtpVerificationResult,
+    RegistrationRequiredResult,
+    VerifyOtpCommand,
+)
 from identity.application.errors import (
     IdentityRateLimitExceededError,
     InvalidOtpError,
     OtpAttemptsExceededError,
+    UnsupportedOtpPurposeError,
 )
 from identity.application.factories.entities import SessionFactory
 from identity.application.policies.otp_rate_limit import OtpRateLimitPolicy
+from identity.application.registration import RegistrationContinuation
 from identity.application.resolvers import VerifiedOtpUserResolver
 from identity.application.verifiers import OtpChallengeVerifier
 
@@ -36,6 +43,7 @@ class VerifyOtpService:
         rate_limit_policy: OtpRateLimitPolicy,
         security_event_sink: SecurityEventSink,
         security_event_factory: SecurityEventFactory,
+        registration_continuation: RegistrationContinuation | None = None,
     ) -> None:
         self._unit_of_work_factory = unit_of_work_factory
         self._clock = clock
@@ -48,8 +56,9 @@ class VerifyOtpService:
         self._rate_limit_policy = rate_limit_policy
         self._security_event_sink = security_event_sink
         self._security_event_factory = security_event_factory
+        self._registration_continuation = registration_continuation
 
-    async def execute(self, command: VerifyOtpCommand) -> AuthSessionResult:
+    async def execute(self, command: VerifyOtpCommand) -> OtpVerificationResult:
         now = self._clock.now()
         try:
             await self._rate_limit_policy.ensure_verification_allowed(
@@ -68,6 +77,7 @@ class VerifyOtpService:
 
         async with self._unit_of_work_factory() as uow:
             challenge = await uow.otp_challenges.get_for_update(command.challenge_id)
+            now = self._clock.now()
             try:
                 verified_challenge = self._challenge_verifier.verify(
                     challenge=challenge,
@@ -102,6 +112,20 @@ class VerifyOtpService:
                 full_name=command.full_name,
                 now=now,
             )
+
+            if user is None:
+                if self._registration_continuation is None:
+                    raise UnsupportedOtpPurposeError("Registration continuation is not configured")
+                updated, token = self._registration_continuation.issue(verified_challenge, now)
+                expires_at = updated.registration_expires_at
+                if expires_at is None:
+                    raise RuntimeError("Registration continuation expiry is missing")
+                await uow.otp_challenges.save(updated)
+                await uow.commit()
+                return RegistrationRequiredResult(
+                    registration_token=token,
+                    registration_token_expires_at=expires_at,
+                )
 
             refresh_token = self._refresh_token_generator.generate()
             session = self._session_factory.create(

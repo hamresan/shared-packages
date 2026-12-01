@@ -1,8 +1,11 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from identity.application.contracts.repositories import UserIdentityRepository
+from identity.application.errors import IdentityAlreadyRegisteredError
 from identity.domain import IdentityType, UserIdentity
+from identity.infrastructure.persistence.sqlalchemy.identity_conflicts import is_identity_conflict
 from identity.infrastructure.persistence.sqlalchemy.mappers import UserIdentityMapper
 from identity.infrastructure.persistence.sqlalchemy.models import UserIdentityModel
 
@@ -26,3 +29,9 @@ class SqlAlchemyUserIdentityRepository(UserIdentityRepository):
 
     async def add(self, identity: UserIdentity) -> None:
         self._session.add(self._mapper.to_model(identity))
+        try:
+            await self._session.flush()
+        except IntegrityError as error:
+            if is_identity_conflict(error):
+                raise IdentityAlreadyRegisteredError("Identity is already registered") from None
+            raise

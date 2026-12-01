@@ -10,11 +10,12 @@ from identity.application.contracts.security_event_factory import SecurityEventF
 from identity.application.contracts.security_events import SecurityEventSink
 from identity.application.contracts.unit_of_work import IdentityUnitOfWorkFactory
 from identity.application.dto import RequestOtpCommand, RequestOtpResult
-from identity.application.errors import IdentityRateLimitExceededError
+from identity.application.errors import IdentityRateLimitExceededError, UnsupportedOtpPurposeError
 from identity.application.factories.entities import OtpChallengeFactory
 from identity.application.otp_delivery_intent import OtpDeliveryIntent
 from identity.application.policies.otp_purpose import OtpPurposePolicy
 from identity.application.policies.otp_rate_limit import OtpRateLimitPolicy
+from identity.domain import IdentityType, OtpPurpose
 
 
 class RequestOtpService:
@@ -51,6 +52,11 @@ class RequestOtpService:
         now = self._clock.now()
         destination = self._normalizer.normalize(command.identity_type, command.destination)
         self._purpose_policy.validate(command.purpose)
+        if (
+            command.purpose is OtpPurpose.AUTHENTICATION
+            and command.identity_type is not IdentityType.EMAIL
+        ):
+            raise UnsupportedOtpPurposeError("Unified authentication requires email")
 
         try:
             await self._rate_limit_policy.ensure_requester_allowed(command.ip_address, now)
@@ -73,7 +79,12 @@ class RequestOtpService:
                 await issuance.lock_issuance(command.identity_type, destination, command.purpose)
                 # Lock acquisition may wait; evaluate cooldown and expiry afterwards.
                 now = self._clock.now()
-            identity = await uow.identities.get_by_destination(command.identity_type, destination)
+            # Unified requests do not inspect account existence until OTP verification.
+            identity = (
+                None
+                if command.purpose is OtpPurpose.AUTHENTICATION
+                else await uow.identities.get_by_destination(command.identity_type, destination)
+            )
             self._purpose_policy.validate_identity_state(
                 command.purpose,
                 is_registered=identity is not None,

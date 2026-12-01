@@ -11,8 +11,12 @@ from identity.presentation.request_metadata import (
     DirectRequestMetadataResolver,
     RequestMetadataResolver,
 )
+from identity.presentation.safe_validation_route import SafeCredentialValidationRoute
 from identity.presentation.schemas import (
+    AuthenticatedOtpResponse,
     AuthSessionResponse,
+    CompleteRegistrationRequest,
+    OtpVerificationResponse,
     RefreshSessionRequest,
     RequestOtpRequest,
     RequestOtpResponse,
@@ -25,6 +29,7 @@ from identity.public import (
     AuthenticatedPrincipal,
     OtpRequester,
     OtpVerifier,
+    RegistrationCompleter,
     SessionBulkRevoker,
     SessionRefresher,
     SessionRevoker,
@@ -96,7 +101,9 @@ class VerifyOtpEndpoint:
     error_mapper: IdentityHttpErrorMapper
     metadata_resolver: RequestMetadataResolver
 
-    async def __call__(self, payload: VerifyOtpRequest, request: Request) -> AuthSessionResponse:
+    async def __call__(
+        self, payload: VerifyOtpRequest, request: Request, response: Response
+    ) -> OtpVerificationResponse:
         metadata = self.metadata_resolver.resolve(request)
         try:
             result = await self.service.execute(
@@ -104,7 +111,30 @@ class VerifyOtpEndpoint:
             )
         except IdentityError as error:
             raise self.error_mapper.to_http_exception(error) from error
-        return self.response_mapper.from_auth_session_result(result)
+        response.headers["Cache-Control"] = "no-store"
+        return self.response_mapper.from_otp_verification_result(result)
+
+
+@dataclass(frozen=True, slots=True)
+class CompleteRegistrationEndpoint:
+    service: RegistrationCompleter
+    request_mapper: IdentityRequestMapper
+    response_mapper: IdentityResponseMapper
+    error_mapper: IdentityHttpErrorMapper
+    metadata_resolver: RequestMetadataResolver
+
+    async def __call__(
+        self, payload: CompleteRegistrationRequest, request: Request, response: Response
+    ) -> AuthenticatedOtpResponse:
+        metadata = self.metadata_resolver.resolve(request)
+        try:
+            result = await self.service.execute(
+                self.request_mapper.to_complete_registration_command(payload, metadata)
+            )
+        except IdentityError as error:
+            raise self.error_mapper.to_http_exception(error) from error
+        response.headers["Cache-Control"] = "no-store"
+        return self.response_mapper.from_authenticated_session_result(result)
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,6 +182,7 @@ class FastApiIdentityAdapter:
     request_metadata_resolver: RequestMetadataResolver = field(
         default_factory=DirectRequestMetadataResolver
     )
+    registration_completer: RegistrationCompleter | None = None
 
     def router(self) -> APIRouter:
         request_mapper = IdentityRequestMapper()
@@ -195,8 +226,23 @@ class FastApiIdentityAdapter:
                 self.request_metadata_resolver,
             ),
             methods=["POST"],
-            response_model=AuthSessionResponse,
+            response_model=OtpVerificationResponse,
+            route_class_override=SafeCredentialValidationRoute,
         )
+        if self.registration_completer is not None:
+            router.add_api_route(
+                "/registration/complete",
+                CompleteRegistrationEndpoint(
+                    self.registration_completer,
+                    request_mapper,
+                    response_mapper,
+                    error_mapper,
+                    self.request_metadata_resolver,
+                ),
+                methods=["POST"],
+                response_model=AuthenticatedOtpResponse,
+                route_class_override=SafeCredentialValidationRoute,
+            )
         router.add_api_route(
             "/sessions/refresh",
             RefreshSessionEndpoint(

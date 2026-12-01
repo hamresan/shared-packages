@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
@@ -19,6 +19,7 @@ class IdentityType(StrEnum):
 class OtpPurpose(StrEnum):
     REGISTRATION = "registration"
     LOGIN = "login"
+    AUTHENTICATION = "authentication"
     VERIFY_EMAIL = "verify_email"
     CHANGE_EMAIL = "change_email"
     CHANGE_MOBILE = "change_mobile"
@@ -74,6 +75,9 @@ class OtpChallenge:
     verified_at: datetime | None
     consumed_at: datetime | None
     created_at: datetime
+    registration_secret_hash: str | None = field(default=None, repr=False)
+    registration_expires_at: datetime | None = None
+    registration_consumed_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

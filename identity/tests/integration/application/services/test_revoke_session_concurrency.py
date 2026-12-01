@@ -41,6 +41,7 @@ async def test_concurrent_refresh_and_revoke_leave_no_active_session_in_family(
             full_name="R6 Revoke Race Test",
         )
     )
+    assert isinstance(authenticated, AuthSessionResult)
     family_id = await inspector.get_session_family_id(authenticated.session_id)
 
     results = await runner.run(
@@ -91,6 +92,7 @@ async def test_revoking_rotated_token_revokes_active_replacement_family(
             full_name="R6 Rotated Revoke Test",
         )
     )
+    assert isinstance(authenticated, AuthSessionResult)
     family_id = await inspector.get_session_family_id(authenticated.session_id)
     rotated = await module.session_refresher.execute(
         RefreshSessionCommand(refresh_token=authenticated.refresh_token)

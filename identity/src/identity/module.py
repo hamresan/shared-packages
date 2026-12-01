@@ -20,11 +20,16 @@ from identity.application.policies.data_retention import DataRetentionPolicy
 from identity.application.policies.otp_purpose import OtpPurposePolicy
 from identity.application.policies.otp_rate_limit import OtpRateLimitPolicy
 from identity.application.policies.user_status import UserStatusPolicy
+from identity.application.registration import (
+    RegistrationContinuation,
+    RegistrationCredentialService,
+)
 from identity.application.resolvers import VerifiedOtpUserResolver
 from identity.application.services.authenticate_external_identity import (
     AuthenticateExternalIdentityService,
 )
 from identity.application.services.cleanup_retained_data import CleanupRetainedIdentityDataService
+from identity.application.services.complete_registration import CompleteRegistrationService
 from identity.application.services.refresh_session import RefreshSessionService
 from identity.application.services.request_otp import RequestOtpService
 from identity.application.services.revoke_all_sessions import RevokeAllSessionsService
@@ -98,6 +103,7 @@ class IdentityModuleConfig:
     otp_verify_requester_burst_limit: int = 60
     otp_verify_requester_burst_window: timedelta = timedelta(minutes=1)
     otp_issuance_unit_of_work_factory: OtpIssuanceUnitOfWorkFactory | None = None
+    registration_token_ttl: timedelta = timedelta(minutes=10)
 
 
 class IdentityModule:
@@ -182,6 +188,24 @@ class IdentityModule:
             security_event_factory=security_event_factory,
             otp_issuance_unit_of_work_factory=config.otp_issuance_unit_of_work_factory,
         )
+        registration_credentials = RegistrationCredentialService(
+            generator=refresh_token_generator,
+            hasher=hasher,
+            ttl=config.registration_token_ttl,
+        )
+        registration_continuation = RegistrationContinuation(registration_credentials)
+        self.registration_completer = CompleteRegistrationService(
+            unit_of_work_factory=self._unit_of_work_factory,
+            clock=clock,
+            credentials=registration_credentials,
+            continuation=registration_continuation,
+            registration_factory=UserRegistrationFactory(),
+            session_factory=session_factory,
+            refresh_token_generator=refresh_token_generator,
+            hasher=hasher,
+            access_token_issuer=config.access_token_issuer,
+            rate_limit_policy=rate_limit_policy,
+        )
         self.otp_verifier = VerifyOtpService(
             unit_of_work_factory=self._unit_of_work_factory,
             clock=clock,
@@ -191,6 +215,7 @@ class IdentityModule:
             session_factory=session_factory,
             challenge_verifier=challenge_verifier,
             user_resolver=verified_user_resolver,
+            registration_continuation=registration_continuation,
             rate_limit_policy=rate_limit_policy,
             security_event_sink=security_event_sink,
             security_event_factory=security_event_factory,
@@ -232,6 +257,7 @@ class IdentityModule:
             external_identity_authenticator=self.external_identity_authenticator,
             otp_requester=self.otp_requester,
             otp_verifier=self.otp_verifier,
+            registration_completer=self.registration_completer,
             session_refresher=PublicSessionRefresher(self.session_refresher),
             session_revoker=self.session_revoker,
             session_bulk_revoker=self.session_bulk_revoker,
@@ -243,6 +269,7 @@ class IdentityModule:
             access_token_authenticator=config.access_token_authenticator,
             otp_requester=self.otp_requester,
             otp_verifier=self.otp_verifier,
+            registration_completer=self.registration_completer,
             session_refresher=self.session_refresher,
             session_revoker=self.session_revoker,
             session_bulk_revoker=self.session_bulk_revoker,

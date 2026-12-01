@@ -109,6 +109,14 @@ class OtpChallengeModel(IdentityBase):
         DateTime(timezone=True), nullable=False, index=True
     )
 
+    registration_secret_hash: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    registration_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    registration_consumed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
 
 class SessionModel(IdentityBase):
     __tablename__ = "identity_sessions"

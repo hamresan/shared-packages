@@ -35,6 +35,7 @@ async def test_resolver_creates_registration_user_and_identity() -> None:
         now=now,
     )
 
+    assert user is not None
     assert user.full_name == "Test User"
     assert users.added == [user]
     assert len(identities.identities) == 1
