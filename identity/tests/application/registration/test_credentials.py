@@ -50,8 +50,6 @@ def test_credential_rejects_expiry_replay_and_tampering(
 
 
 @pytest.mark.parametrize("token", ["", "invalid", "invalid.secret", f"{uuid4()}."])
-def test_malformed_credential(
-    credentials: RegistrationCredentialService, token: str
-) -> None:
+def test_malformed_credential(credentials: RegistrationCredentialService, token: str) -> None:
     with pytest.raises(InvalidOtpError):
         credentials.challenge_id(token)

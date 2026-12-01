@@ -19,9 +19,7 @@ class RegistrationContinuation:
     def __init__(self, credentials: RegistrationCredentialService) -> None:
         self._credentials = credentials
 
-    def issue(
-        self, challenge: OtpChallenge, now: datetime
-    ) -> tuple[OtpChallenge, str]:
+    def issue(self, challenge: OtpChallenge, now: datetime) -> tuple[OtpChallenge, str]:
         if (
             challenge.purpose is not OtpPurpose.AUTHENTICATION
             or challenge.consumed_at is not None
@@ -43,9 +41,7 @@ class RegistrationContinuation:
             credential.token,
         )
 
-    def consume(
-        self, challenge: OtpChallenge, token: str, now: datetime
-    ) -> OtpChallenge:
+    def consume(self, challenge: OtpChallenge, token: str, now: datetime) -> OtpChallenge:
         if (
             challenge.purpose is not OtpPurpose.AUTHENTICATION
             or challenge.verified_at is None

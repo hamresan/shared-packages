@@ -73,18 +73,14 @@ async def test_unified_requests_share_requester_budget_across_destinations() -> 
     database = SqliteIdentityDatabase()
     await database.start()
     sender = FakeNotificationSender()
-    module = IdentityTestModuleBuilder().build(
-        database, sender, otp_requester_burst_limit=1
-    )
+    module = IdentityTestModuleBuilder().build(database, sender, otp_requester_burst_limit=1)
     try:
         await module.otp_requester.execute(
             RequestOtpCommand(IdentityType.EMAIL, "one@example.com", ip_address="203.0.113.8")
         )
         with pytest.raises(IdentityRateLimitExceededError):
             await module.otp_requester.execute(
-                RequestOtpCommand(
-                    IdentityType.EMAIL, "two@example.com", ip_address="203.0.113.8"
-                )
+                RequestOtpCommand(IdentityType.EMAIL, "two@example.com", ip_address="203.0.113.8")
             )
         assert len(sender.commands) == 1
     finally:

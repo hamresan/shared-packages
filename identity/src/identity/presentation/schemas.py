@@ -6,9 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from identity.domain import IdentityType, OtpPurpose
 
-SupportedOtpPurpose = Literal[
-    OtpPurpose.REGISTRATION, OtpPurpose.LOGIN, OtpPurpose.AUTHENTICATION
-]
+SupportedOtpPurpose = Literal[OtpPurpose.REGISTRATION, OtpPurpose.LOGIN, OtpPurpose.AUTHENTICATION]
 MAX_REFRESH_TOKEN_LENGTH = 256
 
 

@@ -37,9 +37,10 @@ async def test_complete_registration_creates_account_and_consumes_token() -> Non
         assert isinstance(verified, RegistrationRequiredResult)
         assert await inspector.count_sessions() == 0
         async with module.unit_of_work as uow:
-            assert await uow.identities.get_by_destination(
-                IdentityType.EMAIL, "new@example.com"
-            ) is None
+            assert (
+                await uow.identities.get_by_destination(IdentityType.EMAIL, "new@example.com")
+                is None
+            )
         with pytest.raises(RegistrationNameRequiredError):
             await module.registration_completer.execute(
                 CompleteRegistrationCommand(verified.registration_token, "   ")

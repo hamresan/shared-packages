@@ -66,7 +66,7 @@ class SqlAlchemyOtpChallengeRepository(OtpChallengeRepository):
                     OtpChallengeModel.registration_expires_at.is_(None),
                     OtpChallengeModel.registration_expires_at <= cutoff,
                     OtpChallengeModel.registration_consumed_at <= cutoff,
-                )
+                ),
             )
             .order_by(OtpChallengeModel.created_at)
             .limit(limit)

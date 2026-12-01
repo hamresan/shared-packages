@@ -1,6 +1,12 @@
 import httpx
 import pytest
-from identity import AuthSessionResult, IdentityType, OtpPurpose, RequestOtpCommand, VerifyOtpCommand
+from identity import (
+    AuthSessionResult,
+    IdentityType,
+    OtpPurpose,
+    RequestOtpCommand,
+    VerifyOtpCommand,
+)
 
 from consumer_app import build_consumer_application
 

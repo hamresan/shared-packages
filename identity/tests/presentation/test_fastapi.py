@@ -227,9 +227,7 @@ def test_request_otp_defaults_to_unified_authentication() -> None:
     assert response.status_code == 202
     assert context.otp_requester.command is not None
     assert context.otp_requester.command.purpose is OtpPurpose.AUTHENTICATION
-    assert set(response.json()) == {
-        "challenge_id", "expires_at", "resend_available_at"
-    }
+    assert set(response.json()) == {"challenge_id", "expires_at", "resend_available_at"}
 
 
 def test_complete_registration_returns_session_and_trusted_metadata() -> None:
@@ -275,9 +273,7 @@ def test_complete_registration_rejects_invalid_payload(payload: dict[str, str]) 
         (IdentityAlreadyRegisteredError("Identity is already registered"), 409),
     ],
 )
-def test_complete_registration_maps_service_errors(
-    error: Exception, expected_status: int
-) -> None:
+def test_complete_registration_maps_service_errors(error: Exception, expected_status: int) -> None:
     context = build_client()
     context.registration_completer.error = error
     response = context.client.post(
