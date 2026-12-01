@@ -15,7 +15,6 @@ from identity.application.factories.entities import OtpChallengeFactory
 from identity.application.otp_delivery_intent import OtpDeliveryIntent
 from identity.application.policies.otp_purpose import OtpPurposePolicy
 from identity.application.policies.otp_rate_limit import OtpRateLimitPolicy
-
 from identity.domain import IdentityType, OtpPurpose
 
 
