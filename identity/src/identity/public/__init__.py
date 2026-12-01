@@ -7,6 +7,8 @@ from identity.application.contracts.security import AccessTokenIssuer, IssuedAcc
 from identity.application.dto import (
     AuthSessionResult,
     DataRetentionCleanupResult,
+    OtpVerificationResult,
+    RegistrationRequiredResult,
     RefreshSessionCommand,
     RequestOtpCommand,
     RequestOtpResult,
@@ -82,6 +84,8 @@ __all__ = [
     "OtpPurpose",
     "OtpRequester",
     "OtpVerifier",
+    "OtpVerificationResult",
+    "RegistrationRequiredResult",
     "RefreshSessionCommand",
     "RequestOtpCommand",
     "RequestOtpResult",
