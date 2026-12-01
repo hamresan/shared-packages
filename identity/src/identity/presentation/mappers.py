@@ -1,13 +1,19 @@
 from identity.application.dto import (
     AuthSessionResult,
+    OtpVerificationResult,
+    RegistrationRequiredResult,
     RefreshSessionCommand,
     RequestOtpCommand,
     RequestOtpResult,
     VerifyOtpCommand,
 )
+from identity.domain import OtpPurpose
 from identity.presentation.request_metadata import RequestMetadata
 from identity.presentation.schemas import (
     AuthSessionResponse,
+    AuthenticatedOtpResponse,
+    OtpVerificationResponse,
+    RegistrationRequiredResponse,
     RefreshSessionRequest,
     RequestOtpRequest,
     RequestOtpResponse,
@@ -61,6 +67,19 @@ class IdentityResponseMapper:
             expires_at=result.expires_at,
             resend_available_at=result.resend_available_at,
         )
+
+    def from_otp_verification_result(
+        self, result: OtpVerificationResult
+    ) -> OtpVerificationResponse:
+        if isinstance(result, RegistrationRequiredResult):
+            return RegistrationRequiredResponse(
+                registration_token=result.registration_token,
+                registration_token_expires_at=result.registration_token_expires_at,
+            )
+        session = self.from_auth_session_result(result)
+        if result.purpose is OtpPurpose.AUTHENTICATION:
+            return AuthenticatedOtpResponse(**session.model_dump())
+        return session
 
     def from_auth_session_result(self, result: AuthSessionResult) -> AuthSessionResponse:
         return AuthSessionResponse(
