@@ -29,6 +29,7 @@ from identity.application.services.authenticate_external_identity import (
     AuthenticateExternalIdentityService,
 )
 from identity.application.services.cleanup_retained_data import CleanupRetainedIdentityDataService
+from identity.application.services.complete_registration import CompleteRegistrationService
 from identity.application.services.refresh_session import RefreshSessionService
 from identity.application.services.request_otp import RequestOtpService
 from identity.application.services.revoke_all_sessions import RevokeAllSessionsService
@@ -187,6 +188,24 @@ class IdentityModule:
             security_event_factory=security_event_factory,
             otp_issuance_unit_of_work_factory=config.otp_issuance_unit_of_work_factory,
         )
+        registration_credentials = RegistrationCredentialService(
+            generator=refresh_token_generator,
+            hasher=hasher,
+            ttl=config.registration_token_ttl,
+        )
+        registration_continuation = RegistrationContinuation(registration_credentials)
+        self.registration_completer = CompleteRegistrationService(
+            unit_of_work_factory=self._unit_of_work_factory,
+            clock=clock,
+            credentials=registration_credentials,
+            continuation=registration_continuation,
+            registration_factory=UserRegistrationFactory(),
+            session_factory=session_factory,
+            refresh_token_generator=refresh_token_generator,
+            hasher=hasher,
+            access_token_issuer=config.access_token_issuer,
+            rate_limit_policy=rate_limit_policy,
+        )
         self.otp_verifier = VerifyOtpService(
             unit_of_work_factory=self._unit_of_work_factory,
             clock=clock,
@@ -196,13 +215,7 @@ class IdentityModule:
             session_factory=session_factory,
             challenge_verifier=challenge_verifier,
             user_resolver=verified_user_resolver,
-            registration_continuation=RegistrationContinuation(
-                RegistrationCredentialService(
-                    generator=refresh_token_generator,
-                    hasher=hasher,
-                    ttl=config.registration_token_ttl,
-                )
-            ),
+            registration_continuation=registration_continuation,
             rate_limit_policy=rate_limit_policy,
             security_event_sink=security_event_sink,
             security_event_factory=security_event_factory,
