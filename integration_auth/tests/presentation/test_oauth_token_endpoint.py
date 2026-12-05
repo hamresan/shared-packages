@@ -118,9 +118,7 @@ def test_refuses_plain_http_and_json(client: TestClient) -> None:
 
 
 def test_metadata() -> None:
-    policy = MachineTokenPolicy(
-        "https://issuer.example/auth", RESOURCE, frozenset({PERMISSION})
-    )
+    policy = MachineTokenPolicy("https://issuer.example/auth", RESOURCE, frozenset({PERMISSION}))
     metadata = OAuthServerMetadata(policy, "https://issuer.example/token")
     assert metadata.discovery_path == "/.well-known/oauth-authorization-server/auth"
     assert metadata.response().status_code == 200

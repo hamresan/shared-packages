@@ -18,9 +18,7 @@ from .errors import OAuthRequestError
 from .request_parser import OAuthTokenRequestParser
 from .response_mapper import OAuthTokenResponseMapper
 
-ResourceScopeResolver = Callable[
-    [IntegrationClientId, str], Awaitable[frozenset[IntegrationScope]]
-]
+ResourceScopeResolver = Callable[[IntegrationClientId, str], Awaitable[frozenset[IntegrationScope]]]
 
 
 class OAuthTokenEndpoint:

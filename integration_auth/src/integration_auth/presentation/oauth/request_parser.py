@@ -71,7 +71,10 @@ class OAuthTokenRequestParser:
             raise OAuthRequestError("invalid_request")
         form = await parse_form(request)
         credential_fields = {
-            "client_id", "client_secret", "client_assertion", "client_assertion_type"
+            "client_id",
+            "client_secret",
+            "client_assertion",
+            "client_assertion_type",
         }
         if credential_fields & form.keys():
             raise OAuthRequestError("invalid_request")
