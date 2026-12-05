@@ -4,6 +4,7 @@ from integration_auth.application.errors.authentication import (
     IntegrationAuthenticationError,
     IntegrationClientNotFoundError,
     InvalidIntegrationSignatureError,
+    InvalidOAuthClientError,
     NoUsableCredentialError,
 )
 from integration_auth.application.errors.authorization import IntegrationAuthorizationError
@@ -18,12 +19,22 @@ from integration_auth.application.errors.replay import (
     TimestampOutsideToleranceError,
 )
 
+from .tokens import (
+    InvalidMachineAccessTokenError,
+    InvalidTokenAudienceError,
+    InvalidTokenGrantError,
+)
+
 __all__ = (
     "IntegrationAuthenticationError",
     "IntegrationAuthorizationError",
     "IntegrationClientNotFoundError",
     "IntegrationProvisioningError",
     "InvalidIntegrationSignatureError",
+    "InvalidOAuthClientError",
+    "InvalidMachineAccessTokenError",
+    "InvalidTokenAudienceError",
+    "InvalidTokenGrantError",
     "NoUsableCredentialError",
     "ProvisioningClientNotFoundError",
     "ProvisioningCredentialNotFoundError",

@@ -15,3 +15,7 @@ class NoUsableCredentialError(IntegrationAuthenticationError):
 
 class InvalidIntegrationSignatureError(IntegrationAuthenticationError):
     """Raised when no usable credential verifies the request signature."""
+
+
+class InvalidOAuthClientError(IntegrationAuthenticationError):
+    """Generic authentication failure; never disclose which check failed."""

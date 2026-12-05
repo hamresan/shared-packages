@@ -26,4 +26,120 @@ jobs:
           cache-dependency-path: integration_auth/pyproject.toml
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[test]"
-      - run: make check
+      - run: make release-check
+
+  oauth-mcp-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: integration_auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exact consumer transport dependencies in separate environments
+        run: |
+          python -m venv /tmp/ia-mcp-server
+          python -m venv /tmp/ia-mcp-client
+          /tmp/ia-mcp-server/bin/pip install -e '.[jwt]' 'fastmcp==4.2.4' 'authlib==1.9.10' python-multipart aiosqlite 'fastapi>=0.115,<1.0'
+          /tmp/ia-mcp-client/bin/pip install 'fastmcp==4.1.8' 'authlib==1.9.5' httpx
+          /tmp/ia-mcp-server/bin/pip check
+          /tmp/ia-mcp-client/bin/pip check
+      - name: Run real loopback HTTP compatibility probe
+        env:
+          AUTHLIB_INSECURE_TRANSPORT: "1"
+        run: |
+          /tmp/ia-mcp-server/bin/python examples/compatibility/oauth_mcp_server.py > /tmp/ia-mcp-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/ia-mcp-server.log' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:18765/health > /dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          /tmp/ia-mcp-client/bin/python examples/compatibility/oauth_mcp_client.py
+
+
+      - name: Run live OAuth and MCP acceptance over verified HTTPS
+        run: |
+          unset AUTHLIB_INSECURE_TRANSPORT
+          export IA_LIVE_DIR="$(mktemp -d)"
+          chmod 700 "$IA_LIVE_DIR"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 \
+            -keyout "$IA_LIVE_DIR/key.pem" -out "$IA_LIVE_DIR/cert.pem" 2>/dev/null
+          export SSL_CERT_FILE="$IA_LIVE_DIR/cert.pem"
+          /tmp/ia-mcp-server/bin/python examples/compatibility/live_oauth_mcp_server.py > "$IA_LIVE_DIR/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat "$IA_LIVE_DIR/server.log"; rm -rf "$IA_LIVE_DIR"' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail --cacert "$SSL_CERT_FILE" https://127.0.0.1:18766/health > /dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          /tmp/ia-mcp-client/bin/python examples/compatibility/live_oauth_mcp_client.py
+
+
+  postgres-release-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: integration_test
+          POSTGRES_PASSWORD: integration_test
+          POSTGRES_DB: integration_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U integration_test -d integration_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      IA_POSTGRES_URL: postgresql+asyncpg://integration_test:integration_test@127.0.0.1:5432/integration_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install prior release in an isolated environment
+        run: |
+          git worktree add --detach /tmp/ia-legacy e0589514e2de8fd23e5556a61a841d74e0d6ac56
+          python -m venv /tmp/ia-legacy-env
+          /tmp/ia-legacy-env/bin/pip install /tmp/ia-legacy/integration_auth asyncpg
+          /tmp/ia-legacy-env/bin/python integration_auth/scripts/release/postgres_legacy_setup.py
+      - name: Run real upgrade and concurrency checks
+        working-directory: integration_auth
+        run: |
+          python -m pip install -e '.[test]' asyncpg
+          PYTHONPATH=. python scripts/release/postgres_acceptance.py
+
+
+  existing-host-consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install existing Identity and Integration Auth host example
+        run: |
+          python -m pip install -e ./notification -e ./identity -e ./integration_auth -e './examples/multi_auth_host_consumer[test]'
+      - name: Run existing multi-auth consumer tests
+        working-directory: examples/multi_auth_host_consumer
+        run: make check

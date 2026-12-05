@@ -59,3 +59,28 @@ The consuming host must provide:
 ## Explicit non-goals
 
 Stage 12 does not add new authentication protocols or storage providers. Ed25519, Redis replay stores, key identifiers, audit hooks, and caching remain demand-driven future work.
+
+
+## Machine token security extension (Stage 16)
+
+The 0.2.0 candidate retains legacy HMAC isolation and adds OAuth client credentials, optional
+RS256 JWT and live authorization. Validate issuer, exact audience, signature, algorithm, token
+type, time bounds and credential provenance. The verifier is not itself live authorization;
+hosts must use live checks for sensitive operations and authorize every operation/resource.
+Do not store raw OAuth secrets; generated 256-bit machine secrets use one-way digests, not
+human-password hashing. No automatic fallback when authoritative storage is unavailable.
+
+New release gates: real PostgreSQL upgrade from the previous installed package, no destructive
+changes to legacy or host tables, concurrent rotation with stale rollback, nonce atomicity,
+live failure on database errors, real verified HTTPS OAuth/MCP transport, and installed-wheel
+dependency/extras smoke. No external penetration test or production deployment certification.
+
+Known boundaries: the existing permission and resource sets are independent; hosts must enforce
+tenant/resource relations and customer identity/consent. No atomic client-wide disable or
+individual-token revocation feature; use exact credential revocation and short lifetimes.
+Permission re-grant can restore previously issued (not new) authority before expiry. Requests
+already in progress require transactional host checks. Client credentials are confidential;
+bearer tokens remain replayable if stolen. Host owns TLS, proxy trust, request limits, rate
+limits, key rotation, logging redaction and database migration. The native MCP SDK discovery
+model limitation is documented in Stage 15; use the verified explicit trusted HTTPS token
+endpoint flow. Never publish a dummy authorization endpoint. No support for human OAuth flows.
