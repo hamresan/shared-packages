@@ -25,7 +25,8 @@ Subscription, or provider-specific SDKs.
 
 ## What is implemented
 
-The roadmap is complete through Stage 12. The package currently includes:
+Version 0.2.0 extends the existing Stage 0–12 HMAC features with machine access tokens. See the
+roadmap for release acceptance status. The package includes:
 
 - integration clients, credentials, principals, permissions, scopes, and resources;
 - HMAC-SHA256 request signing and constant-time verification;
@@ -38,14 +39,21 @@ The roadmap is complete through Stage 12. The package currently includes:
 - FastAPI authentication/authorization dependencies;
 - Python/PHP interoperability examples;
 - host-level multi-auth composition example with `hamresan-identity`;
-- security/release hardening, wheel smoke checks, and deployment checklist.
+- security/release hardening, wheel smoke checks, and deployment checklist;
+- optional RS256 JWT signing and verification, OAuth client-secret lifecycle and live authorization;
+- optional async OAuth client_credentials HTTP adapter and authorization-server metadata.
+
+Machine tokens are separate from human sessions and customer authorization. For composition,
+see [Stage 14 use cases](docs/STAGE_14_TOKEN_USE_CASES.md) and
+[Stage 15 host integration](docs/STAGE_15_OAUTH_HOST.md).
 
 See `ROADMAP.md` for implementation history and `SECURITY_REVIEW.md` for release/deployment
 security requirements.
 
 ## Installation
 
-Core package:
+Core package (install from your configured package index or built wheel; public-index publication
+is not implied):
 
 ```bash
 pip install hamresan-integration-auth
@@ -55,6 +63,9 @@ With the FastAPI presentation adapter:
 
 ```bash
 pip install "hamresan-integration-auth[fastapi]"
+
+# Machine tokens and optional HTTP endpoint
+pip install "hamresan-integration-auth[jwt,fastapi]"
 ```
 
 FastAPI is optional. Domain, application, protocol, crypto, and persistence layers do not depend on
@@ -139,6 +150,7 @@ Package tables are:
 ```text
 integration_auth_clients
 integration_auth_credentials
+integration_auth_oauth_client_credentials
 integration_auth_consumed_nonces
 ```
 

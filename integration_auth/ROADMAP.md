@@ -245,19 +245,20 @@ hooks and caching.
 
 ## Stage 13 — Machine access token architecture and baseline
 
-**Status: IN REVIEW — architecture proposal only**
+**Status: IMPLEMENTED — compatibility verified; release acceptance pending**
 
 See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md). Issuer location, JWT-first format and standard client credentials flow are agreed. Apply recommended standards and mature libraries; ordinary lifecycle, validation and implementation details are delegated to engineering review. Escalate only material trade-offs. Keep customer delegation in the consuming host. Verify actual dependencies and compatibility, baseline and security tests before runtime implementation. No Booking-specific concepts in this package.
 
 ## Stage 14 — Minimal reusable machine-token implementation
 
-**Status: IN REVIEW — JWT core, OAuth credentials and live token use cases**
+**Status: IMPLEMENTED — CI verified; release acceptance pending**
 
 14.1: format-independent machine claims and signer/verifier contracts; optional PyJWT RS256 adapter, trusted key IDs, exact audience/issuer, standard access-token type and claims, and real RSA negative tests. This slice is not an authenticated token endpoint or live authorization. 14.2: OAuth-only 256-bit printable secrets and one-way digests, dedicated persistence table and repository, reuse existing lifecycle use cases, exact authenticated credential provenance. PostgreSQL concurrency and host migration acceptance remain later gates. 14.3: authenticated issuance with explicit resource and grant restriction, exact issuing-credential revalidation, bounded token lifetime, and live intersection of issued and current grants. The host must authorize every operation and validate resource relationships. Do not expose tokens to untrusted clients until all applicable gates pass.
 
 ## Stage 15 — Host transport composition and real MCP compatibility
 
-**Status: IN REVIEW** — optional OAuth HTTP adapter, RFC 8414 metadata, FastMCP RemoteAuthProvider host example wired to real issuance and live validation, pinned HTTPS integration acceptance. See [Stage 15](docs/STAGE_15_OAUTH_HOST.md).
+**Status: IMPLEMENTED — verified HTTPS with explicit trusted endpoint; native SDK discovery deferred** — optional OAuth HTTP adapter, RFC 8414 metadata, FastMCP RemoteAuthProvider host example wired to real issuance and live validation, pinned HTTPS integration acceptance. See [Stage 15](docs/STAGE_15_OAUTH_HOST.md).
 
-## Proposed follow-on stages (not started)
-- Stage 16 — Security, PostgreSQL/consumer regression and package release-readiness acceptance. Version 0.2.0 is a candidate, not a release claim.
+## Stage 16 — Security and release acceptance
+
+**Status: IN REVIEW** — actual PostgreSQL upgrade from the preceding package, concurrency, storage-failure checks, installed-wheel extras, security review and version 0.2.0 candidate. Merge/release only after applicable gates are verified.

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hamresan-integration-auth"
-version = "0.1.0"
-description = "Reusable machine-to-machine authentication, request signing, replay protection, and authorization package."
+version = "0.2.0"
+description = "Reusable machine-to-machine authentication, OAuth machine tokens, request signing, replay protection, and authorization package."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
