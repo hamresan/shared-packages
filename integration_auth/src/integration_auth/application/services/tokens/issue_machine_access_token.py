@@ -1,18 +1,18 @@
 """Authenticate the client, authorize the requested grant and issue a token."""
 
 from integration_auth.application.contracts.authentication import Clock
+from integration_auth.application.contracts.authentication.current_oauth_client_reader import (
+    CurrentOAuthClientReader,
+)
 from integration_auth.application.contracts.authentication.oauth_client_authenticator import (
     OAuthClientAuthenticator,
 )
 from integration_auth.application.contracts.tokens import AccessTokenSigner, MachineTokenIssuer
 from integration_auth.application.dto.tokens import (
-    IssueMachineAccessToken,
     IssuedMachineAccessToken,
+    IssueMachineAccessToken,
 )
 from integration_auth.application.mappers.tokens import MachineTokenClaimsFactory
-from integration_auth.application.services.authentication.current_oauth_client import (
-    CurrentOAuthClientResolver,
-)
 
 
 class IssueMachineAccessTokenService(MachineTokenIssuer):
@@ -20,7 +20,7 @@ class IssueMachineAccessTokenService(MachineTokenIssuer):
         self,
         *,
         authenticator: OAuthClientAuthenticator,
-        current_client: CurrentOAuthClientResolver,
+        current_client: CurrentOAuthClientReader,
         claims_factory: MachineTokenClaimsFactory,
         signer: AccessTokenSigner,
         clock: Clock,

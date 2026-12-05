@@ -37,7 +37,6 @@ from integration_auth.application.services import (
 from integration_auth.application.services.authentication.authenticate_oauth_client import (
     AuthenticateOAuthClientService,
 )
-
 from integration_auth.application.services.tokens import (
     AuthenticateMachineAccessTokenService,
     IssueMachineAccessTokenService,

@@ -105,7 +105,8 @@ def test_authorized_issuance_and_live_grant_intersection(tmp_path: Path) -> None
             assert narrowed.principal.scopes == frozenset()
             assert narrowed.principal.permissions == frozenset({READ})
             await oauth.clients.update(client)
-            assert (await live.authenticate(issued.access_token)).principal == authenticated.principal
+            restored = await live.authenticate(issued.access_token)
+            assert restored.principal == authenticated.principal
 
             invalid_grants = (
                 replace(request, permissions=frozenset()),
@@ -132,7 +133,7 @@ def test_authorized_issuance_and_live_grant_intersection(tmp_path: Path) -> None
 
 def test_exact_credential_lifecycle_and_bounded_token_lifetime(tmp_path: Path) -> None:
     async def run() -> None:
-        now = int(time())
+        now = int(time()) - 2
         db = SqlAlchemyTestDatabase(tmp_path / "lifecycle.db")
         try:
             await db.create_schema()
@@ -171,10 +172,6 @@ def test_exact_credential_lifecycle_and_bounded_token_lifetime(tmp_path: Path) -
             with pytest.raises(InvalidMachineAccessTokenError):
                 await harness.authenticate(now + 6).authenticate(issued.access_token)
             # Separate scenario: explicit revocation wins even when JWT signature is valid.
-            # Issue the replacement token at the actual wall clock to avoid future iat.
-            later = int(time())
-            if later < now + 1:
-                await asyncio.sleep(now + 1 - time() + 0.05)
             later = int(time())
             renewed = await harness.issue(later).issue(
                 replace(request, secret=replacement.raw_secret)

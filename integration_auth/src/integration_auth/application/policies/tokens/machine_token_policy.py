@@ -66,6 +66,10 @@ class MachineTokenPolicy:
             or not 0 <= claims.issued_at <= now < claims.expires_at
             or claims.expires_at - claims.issued_at > self.lifetime_seconds
             or claims.issued_at < int(credential.issued_at.timestamp())
+            or (
+                credential.expires_at is not None
+                and now >= int(credential.expires_at.timestamp())
+            )
         ):
             raise InvalidMachineAccessTokenError("Invalid machine access token")
 

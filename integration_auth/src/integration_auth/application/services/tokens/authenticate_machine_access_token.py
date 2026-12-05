@@ -1,6 +1,9 @@
 """Cryptographic verification followed by mandatory live OAuth authority checks."""
 
 from integration_auth.application.contracts.authentication import Clock
+from integration_auth.application.contracts.authentication.current_oauth_client_reader import (
+    CurrentOAuthClientReader,
+)
 from integration_auth.application.contracts.tokens import (
     AccessTokenVerifier,
     MachineTokenAuthenticator,
@@ -9,9 +12,6 @@ from integration_auth.application.dto.tokens import AuthenticatedMachineAccessTo
 from integration_auth.application.errors.authentication import InvalidOAuthClientError
 from integration_auth.application.errors.tokens import InvalidMachineAccessTokenError
 from integration_auth.application.policies.tokens import MachineTokenPolicy
-from integration_auth.application.services.authentication.current_oauth_client import (
-    CurrentOAuthClientResolver,
-)
 
 
 class AuthenticateMachineAccessTokenService(MachineTokenAuthenticator):
@@ -21,7 +21,7 @@ class AuthenticateMachineAccessTokenService(MachineTokenAuthenticator):
         self,
         *,
         verifier: AccessTokenVerifier,
-        current_client: CurrentOAuthClientResolver,
+        current_client: CurrentOAuthClientReader,
         policy: MachineTokenPolicy,
         clock: Clock,
     ) -> None:

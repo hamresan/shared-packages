@@ -5,6 +5,9 @@ from integration_auth.application.contracts.authentication import (
     IntegrationClientRepository,
     IntegrationCredentialRepository,
 )
+from integration_auth.application.contracts.authentication.current_oauth_client_reader import (
+    CurrentOAuthClientReader,
+)
 from integration_auth.application.dto.authentication.authenticated_oauth_client import (
     AuthenticatedOAuthClient,
 )
@@ -14,7 +17,7 @@ from integration_auth.domain.policies import CredentialAuthenticationPolicy
 from integration_auth.domain.value_objects import IntegrationClientId, IntegrationCredentialId
 
 
-class CurrentOAuthClientResolver:
+class CurrentOAuthClientResolver(CurrentOAuthClientReader):
     """Read the exact OAuth credential, not any active credential of the client.
 
     Compose with the OAuth-only repository. This resolver is not authentication by itself.
