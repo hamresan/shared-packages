@@ -255,7 +255,9 @@ See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md).
 
 14.1: format-independent machine claims and signer/verifier contracts; optional PyJWT RS256 adapter, trusted key IDs, exact audience/issuer, standard access-token type and claims, and real RSA negative tests. This slice is not an authenticated token endpoint or live authorization. 14.2: OAuth-only 256-bit printable secrets and one-way digests, dedicated persistence table and repository, reuse existing lifecycle use cases, exact authenticated credential provenance. PostgreSQL concurrency and host migration acceptance remain later gates. 14.3: authenticated issuance with explicit resource and grant restriction, exact issuing-credential revalidation, bounded token lifetime, and live intersection of issued and current grants. The host must authorize every operation and validate resource relationships. Do not expose tokens to untrusted clients until all applicable gates pass.
 
-## Proposed follow-on stages (not started)
+## Stage 15 — Host transport composition and real MCP compatibility
 
-- Stage 15 — Host transport composition and real MCP compatibility acceptance; retain existing HMAC support.
+**Status: IN REVIEW** — optional OAuth HTTP adapter, RFC 8414 metadata, FastMCP RemoteAuthProvider host example wired to real issuance and live validation, pinned HTTPS integration acceptance. See [Stage 15](docs/STAGE_15_OAUTH_HOST.md).
+
+## Proposed follow-on stages (not started)
 - Stage 16 — Security, PostgreSQL/consumer regression and package release-readiness acceptance. Version 0.2.0 is a candidate, not a release claim.

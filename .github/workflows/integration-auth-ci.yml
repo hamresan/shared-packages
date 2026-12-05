@@ -43,7 +43,7 @@ jobs:
         run: |
           python -m venv /tmp/ia-mcp-server
           python -m venv /tmp/ia-mcp-client
-          /tmp/ia-mcp-server/bin/pip install -e '.[jwt]' 'fastmcp==4.2.4' 'authlib==1.9.10' python-multipart
+          /tmp/ia-mcp-server/bin/pip install -e '.[jwt]' 'fastmcp==4.2.4' 'authlib==1.9.10' python-multipart aiosqlite 'fastapi>=0.115,<1.0'
           /tmp/ia-mcp-client/bin/pip install 'fastmcp==4.1.8' 'authlib==1.9.5' httpx
           /tmp/ia-mcp-server/bin/pip check
           /tmp/ia-mcp-client/bin/pip check
@@ -65,3 +65,28 @@ jobs:
           done
           test "$ready" = 1
           /tmp/ia-mcp-client/bin/python examples/compatibility/oauth_mcp_client.py
+
+
+      - name: Run live OAuth and MCP acceptance over verified HTTPS
+        run: |
+          unset AUTHLIB_INSECURE_TRANSPORT
+          export IA_LIVE_DIR="$(mktemp -d)"
+          chmod 700 "$IA_LIVE_DIR"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 \
+            -keyout "$IA_LIVE_DIR/key.pem" -out "$IA_LIVE_DIR/cert.pem" 2>/dev/null
+          export SSL_CERT_FILE="$IA_LIVE_DIR/cert.pem"
+          /tmp/ia-mcp-server/bin/python examples/compatibility/live_oauth_mcp_server.py > "$IA_LIVE_DIR/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat "$IA_LIVE_DIR/server.log"; rm -rf "$IA_LIVE_DIR"' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail --cacert "$SSL_CERT_FILE" https://127.0.0.1:18766/health > /dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          /tmp/ia-mcp-client/bin/python examples/compatibility/live_oauth_mcp_client.py
