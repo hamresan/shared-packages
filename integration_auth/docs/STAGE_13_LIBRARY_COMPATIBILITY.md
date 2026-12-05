@@ -9,3 +9,8 @@ Backend lock: FastMCP 4.2.4, Authlib 1.9.10, joserfc 1.8.0. Agent lock: FastMCP 
 Next: first crypto PR tests, then compatible purpose-specific OAuth credential model and authorized issue/live validation; actual OAuth/FastMCP transport spike remains a gate before endpoint release. Keep Stage 13 in review until evidence is collected. No production enablement.
 
 References: [PyJWT API](https://pyjwt.readthedocs.io/en/stable/api.html), [Authlib authorization server](https://docs.authlib.org/en/stable/oauth2/authorization-server/), [Starlette TestClient](https://starlette.dev/testclient/), [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.html), [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html).
+
+
+## Verified loopback transport
+
+PR #179, commit f6d1454, [CI run 47499632433](https://github.com/hamresan/shared-packages/actions/runs/47499632433): both package checks (243 tests, 99% coverage) and real loopback HTTP compatibility passed. Separate Python environments used FastMCP 4.2.4 / Authlib 1.9.10 on the server and FastMCP 4.1.8 / Authlib 1.9.5 on the client. Authlib OAuth client exchanged Basic credentials with the disposable token endpoint and supplied RFC 8707 resource. Real FastMCP tool execution and reconnect succeeded; missing, invalid, expired, wrong-audience credentials returned 401; missing scope returned 403; wrong client secret returned 401. JWT verification uses the package adapter. This is not a production authorization server, native OAuth discovery acceptance, TLS acceptance or live grant validation. The host endpoint and provider compatibility gates remain open.

@@ -14,6 +14,7 @@ from integration_auth.migrations import (
 EXPECTED_INTEGRATION_AUTH_TABLES = {
     "integration_auth_clients",
     "integration_auth_credentials",
+    "integration_auth_oauth_client_credentials",
     "integration_auth_consumed_nonces",
 }
 

@@ -251,9 +251,9 @@ See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md).
 
 ## Stage 14 — Minimal reusable machine-token implementation
 
-**Status: IN REVIEW — first crypto slice only; Stage 13 transport acceptance pending**
+**Status: IN REVIEW — JWT core and purpose-specific credential slice**
 
-14.1: format-independent machine claims and signer/verifier contracts; optional PyJWT RS256 adapter, trusted key IDs, exact audience/issuer, standard access-token type and claims, and real RSA negative tests. This slice is not an authenticated token endpoint or live authorization. 14.2: purpose-specific client credentials and persistence/provisioning. 14.3: authorized issuance and live validation. Do not expose tokens to untrusted clients until all applicable gates pass.
+14.1: format-independent machine claims and signer/verifier contracts; optional PyJWT RS256 adapter, trusted key IDs, exact audience/issuer, standard access-token type and claims, and real RSA negative tests. This slice is not an authenticated token endpoint or live authorization. 14.2: OAuth-only 256-bit printable secrets and one-way digests, dedicated persistence table and repository, reuse existing lifecycle use cases, exact authenticated credential provenance. PostgreSQL concurrency and host migration acceptance remain later gates. 14.3: authorized issuance and live validation. Do not expose tokens to untrusted clients until all applicable gates pass.
 
 ## Proposed follow-on stages (not started)
 

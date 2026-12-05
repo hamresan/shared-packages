@@ -14,6 +14,15 @@ from integration_auth.infrastructure.persistence.sqlalchemy.repositories.client_
 from .repositories.credential_repository import (
     SqlAlchemyIntegrationCredentialRepository,
 )
+from .mappers.oauth_client_credential_mapper import (
+    OAuthClientCredentialRecordMapper,
+)
+from .repositories.oauth_client_credential_repository import (
+    SqlAlchemyOAuthClientCredentialRepository,
+)
+from .repositories.oauth_client_secret_verifier import (
+    SqlAlchemyOAuthClientSecretVerifier,
+)
 from .repositories.nonce_store import (
     SqlAlchemyNonceStore,
 )
@@ -29,4 +38,7 @@ __all__ = [
     "SqlAlchemyIntegrationClientRepository",
     "SqlAlchemyIntegrationCredentialRepository",
     "SqlAlchemyNonceStore",
+    "OAuthClientCredentialRecordMapper",
+    "SqlAlchemyOAuthClientCredentialRepository",
+    "SqlAlchemyOAuthClientSecretVerifier",
 ]
