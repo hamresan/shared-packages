@@ -245,13 +245,13 @@ hooks and caching.
 
 ## Stage 13 — Machine access token architecture and baseline
 
-**Status: IMPLEMENTED — compatibility verified; release acceptance pending**
+**Status: COMPLETE — compatibility and release acceptance verified**
 
 See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md). Issuer location, JWT-first format and standard client credentials flow are agreed. Apply recommended standards and mature libraries; ordinary lifecycle, validation and implementation details are delegated to engineering review. Escalate only material trade-offs. Keep customer delegation in the consuming host. Verify actual dependencies and compatibility, baseline and security tests before runtime implementation. No Booking-specific concepts in this package.
 
 ## Stage 14 — Minimal reusable machine-token implementation
 
-**Status: IMPLEMENTED — CI verified; release acceptance pending**
+**Status: COMPLETE — CI and release acceptance verified**
 
 14.1: format-independent machine claims and signer/verifier contracts; optional PyJWT RS256 adapter, trusted key IDs, exact audience/issuer, standard access-token type and claims, and real RSA negative tests. This slice is not an authenticated token endpoint or live authorization. 14.2: OAuth-only 256-bit printable secrets and one-way digests, dedicated persistence table and repository, reuse existing lifecycle use cases, exact authenticated credential provenance. PostgreSQL concurrency and host migration acceptance remain later gates. 14.3: authenticated issuance with explicit resource and grant restriction, exact issuing-credential revalidation, bounded token lifetime, and live intersection of issued and current grants. The host must authorize every operation and validate resource relationships. Do not expose tokens to untrusted clients until all applicable gates pass.
 
@@ -261,4 +261,6 @@ See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md).
 
 ## Stage 16 — Security and release acceptance
 
-**Status: IN REVIEW** — actual PostgreSQL upgrade from the preceding package, concurrency, storage-failure checks, installed-wheel extras, security review and version 0.2.0 candidate. Merge/release only after applicable gates are verified.
+**Status: TECHNICAL ACCEPTANCE PASSED — 0.2.0**
+
+[Release acceptance CI 47511449273](https://github.com/hamresan/shared-packages/actions/runs/47511449273) passed all four jobs on the release candidate: 265 package tests, 98% branch coverage, Ruff/format, strict Pyright, sdist/wheel build, isolated wheel installation with JWT/FastAPI extras and pip check; five existing multi-auth host tests; actual PostgreSQL 16 upgrade from installed 0.1.0, preservation of legacy and host data, concurrent rotation/replay, and fail-closed storage errors; real verified HTTPS OAuth/MCP host acceptance. Native SDK automatic discovery remains deferred as documented in Stage 15. The package is not an independently security-certified or production-deployed authorization server. Host-specific migrations, keys, TLS, rate limits, resource/customer policy and operational acceptance remain the consuming application's responsibility. No public package-index publication is implied.
