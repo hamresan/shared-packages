@@ -27,3 +27,41 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[test]"
       - run: make check
+
+  oauth-mcp-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: integration_auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exact consumer transport dependencies in separate environments
+        run: |
+          python -m venv /tmp/ia-mcp-server
+          python -m venv /tmp/ia-mcp-client
+          /tmp/ia-mcp-server/bin/pip install -e '.[jwt]' 'fastmcp==4.2.4' 'authlib==1.9.10' python-multipart
+          /tmp/ia-mcp-client/bin/pip install 'fastmcp==4.1.8' 'authlib==1.9.5' httpx
+          /tmp/ia-mcp-server/bin/pip check
+          /tmp/ia-mcp-client/bin/pip check
+      - name: Run real loopback HTTP compatibility probe
+        env:
+          AUTHLIB_INSECURE_TRANSPORT: "1"
+        run: |
+          /tmp/ia-mcp-server/bin/python examples/compatibility/oauth_mcp_server.py > /tmp/ia-mcp-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/ia-mcp-server.log' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:18765/health > /dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          /tmp/ia-mcp-client/bin/python examples/compatibility/oauth_mcp_client.py
