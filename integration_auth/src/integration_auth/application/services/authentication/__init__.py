@@ -4,4 +4,6 @@ from integration_auth.application.services.authentication.authenticate_integrati
     AuthenticateIntegrationRequestService,
 )
 
+from .current_oauth_client import CurrentOAuthClientResolver
+
 __all__ = ("AuthenticateIntegrationRequestService",)

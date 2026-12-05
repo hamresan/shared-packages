@@ -1,6 +1,15 @@
-"""Public token cryptography contracts."""
+"""Public machine-token contracts."""
 
-from integration_auth.application.contracts.tokens.access_token_signer import AccessTokenSigner
-from integration_auth.application.contracts.tokens.access_token_verifier import AccessTokenVerifier
+from .access_token_signer import AccessTokenSigner
+from .access_token_verifier import AccessTokenVerifier
+from .machine_token_authenticator import MachineTokenAuthenticator
+from .machine_token_issuer import MachineTokenIssuer
+from .token_id_generator import TokenIdGenerator
 
-__all__ = ("AccessTokenSigner", "AccessTokenVerifier")
+__all__ = (
+    "AccessTokenSigner",
+    "AccessTokenVerifier",
+    "MachineTokenAuthenticator",
+    "MachineTokenIssuer",
+    "TokenIdGenerator",
+)

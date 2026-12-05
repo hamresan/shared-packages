@@ -10,10 +10,13 @@ from integration_auth.infrastructure.security.oauth_client_secret import (
     OAuthClientSecretHasher,
 )
 
+from .token_id_generator import UuidTokenIdGenerator
+
 __all__ = (
     "OAuthClientSecretGenerator",
     "OAuthClientSecretHasher",
     "SecretsCredentialSecretGenerator",
     "UuidIntegrationClientIdGenerator",
     "UuidIntegrationCredentialIdGenerator",
+    "UuidTokenIdGenerator",
 )
