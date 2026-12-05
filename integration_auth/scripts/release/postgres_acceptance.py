@@ -9,7 +9,7 @@ from time import time
 from alembic.autogenerate import produce_migrations
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
-from alembic.operations.ops import CreateIndexOp, CreateTableOp
+from alembic.operations.ops import CreateIndexOp, CreateTableOp, ModifyTableOps
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -43,7 +43,11 @@ def migrate(connection) -> None:
     )
     migration = produce_migrations(context, integration_auth_metadata())
     operations = Operations(context)
-    changes = migration.upgrade_ops.ops
+    changes = [
+        operation
+        for entry in migration.upgrade_ops.ops
+        for operation in (entry.ops if isinstance(entry, ModifyTableOps) else [entry])
+    ]
     assert changes, "Expected a migration from the previous schema"
     assert sum(isinstance(op, CreateTableOp) for op in changes) == 1
     for op in changes:
@@ -53,10 +57,13 @@ def migrate(connection) -> None:
     assert produce_migrations(context, integration_auth_metadata()).upgrade_ops.is_empty()
     assert NEW_TABLE in inspect(connection).get_table_names()
     assert connection.execute(text("SELECT id FROM host_fixture")).scalar_one() == 1
-    assert connection.execute(
-        text("SELECT protected_secret FROM integration_auth_credentials "
-             "WHERE credential_id='legacy-credential'")
-    ).scalar_one() == b"legacy-test-protected-material"
+    stored_secret = connection.execute(
+        text(
+            "SELECT protected_secret FROM integration_auth_credentials "
+            "WHERE credential_id='legacy-credential'"
+        )
+    ).scalar_one()
+    assert stored_secret == b"legacy-test-protected-material"
     print("PASS: Alembic upgrade created only OAuth table/indexes; legacy data intact")
 
 
@@ -83,14 +90,16 @@ async def main() -> None:
             nonce="legacy-nonce",
             expires_at_timestamp=2_000_000_000,
         )
-        nonce_results = await asyncio.gather(*(
-            nonces.consume_once(
-                client_id=IntegrationClientId("legacy-client"),
-                nonce="concurrent-nonce",
-                expires_at_timestamp=2_000_000_000,
+        nonce_results = await asyncio.gather(
+            *(
+                nonces.consume_once(
+                    client_id=IntegrationClientId("legacy-client"),
+                    nonce="concurrent-nonce",
+                    expires_at_timestamp=2_000_000_000,
+                )
+                for _ in range(12)
             )
-            for _ in range(12)
-        ))
+        )
         assert nonce_results.count(True) == 1
         print("PASS: existing HMAC repository and atomic nonce concurrency")
         oauth = OAuthCredentialHarness(db)
@@ -120,14 +129,17 @@ async def main() -> None:
             )
             for index in range(2)
         ]
-        outcomes = await asyncio.gather(*(
-            oauth.repository.rotate(
-                previous_credentials=(previous,),
-                new_credential=candidate,
-                protected_secret=oauth.hasher.protect(oauth.generator.generate()),
-            )
-            for candidate in candidates
-        ), return_exceptions=True)
+        outcomes = await asyncio.gather(
+            *(
+                oauth.repository.rotate(
+                    previous_credentials=(previous,),
+                    new_credential=candidate,
+                    protected_secret=oauth.hasher.protect(oauth.generator.generate()),
+                )
+                for candidate in candidates
+            ),
+            return_exceptions=True,
+        )
         assert outcomes.count(None) == 1, outcomes
         failures = [item for item in outcomes if item is not None]
         assert len(failures) == 1 and isinstance(failures[0], ValueError)
@@ -148,7 +160,9 @@ async def main() -> None:
         # Force an actual database statement failure with an unavailable OAuth table.
         # The signed token remains valid offline; the live path and issuance must fail closed.
         async with db.engine.begin() as connection:
-            await connection.execute(text("ALTER TABLE " + NEW_TABLE + " RENAME TO unavailable_oauth"))
+            await connection.execute(
+                text("ALTER TABLE " + NEW_TABLE + " RENAME TO unavailable_oauth")
+            )
         assert harness.verifier.verify(token.access_token).client_id == client
         for operation in (
             harness.authenticate(now + 2).authenticate(token.access_token),

@@ -7,12 +7,12 @@ from datetime import UTC, datetime
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from integration_auth.domain.entities import IntegrationClient, IntegrationCredential
-from integration_auth.domain.enums import CredentialDirection, CredentialStatus
-from integration_auth.domain.value_objects import IntegrationClientId, IntegrationCredentialId
 from integration_auth.application.security.protected_credential_secret import (
     ProtectedCredentialSecret,
 )
+from integration_auth.domain.entities import IntegrationClient, IntegrationCredential
+from integration_auth.domain.enums import CredentialDirection, CredentialStatus
+from integration_auth.domain.value_objects import IntegrationClientId, IntegrationCredentialId
 from integration_auth.infrastructure.persistence.sqlalchemy import (
     IntegrationAuthBase,
     IntegrationClientRecordMapper,
