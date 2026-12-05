@@ -1,6 +1,10 @@
 # Stage 13 — Machine access token architecture review
 
-Status: proposal for owner review (2026-12-05). No production code or security approval is implied.
+Status: architecture direction agreed; remaining implementation choices delegated to standards-based engineering review (2026-12-05). Compatibility spike and acceptance evidence remain pending. No production code or security approval is implied.
+
+## Engineering decision rule (owner direction, 2026-12-05)
+
+This is a general-purpose reusable machine authentication package for different agents, services and projects. Booking is only an initial consumer, not a domain dependency. Prefer established standards, security recommendations and mature libraries/providers over bespoke protocols or cryptography. Verify library fit and interoperability before implementing missing pieces. Choose ordinary implementation details and secure configurable defaults during engineering review without repeatedly asking the owner to approve each parameter. Escalate only material product, architectural, compatibility or security trade-offs that cannot be resolved from existing requirements. Keep the first release narrow; extensibility through meaningful contracts, not speculative implementations. Maintain HMAC compatibility, clean boundaries and incremental tested PRs.
 
 ## Baseline and reuse
 
@@ -32,7 +36,7 @@ Do not reuse a raw HMAC signing secret as an OAuth client password or silently c
 
 References: [RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html#section-4.4), [RFC 9700 §2.5](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.5), [RFC 7523](https://www.rfc-editor.org/rfc/rfc7523.html), [RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html), [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html).
 
-## Decision 13.4: token lifecycle and validation (PROPOSED — awaiting owner approval)
+## Decision 13.4: token lifecycle and validation (engineering direction — defaults subject to implementation review)
 
 Recommend hybrid validation: a reusable, framework-independent JWT verification boundary for offline cryptographic/claim checks, plus a distinct live authorization/credential-state check for hosts requiring immediate revocation. Implement the live path for the initial Booking Backend; secure default is live, fail closed on unavailable authoritative state. Independently deployed consumers may explicitly use local verification with bounded staleness until expiry, but must not claim immediate revocation. Do not silently fall back from live to offline. No separate per-token persistence or universal introspection service initially.
 
@@ -47,13 +51,13 @@ Candidate lifecycle defaults:
 
 References: [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.html), [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html), [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), [RFC 7009](https://www.rfc-editor.org/rfc/rfc7009.html). TTL, live policy and key overlap are proposed project choices, not mandates of these standards.
 
-## Remaining decisions (one at a time)
+## Decision summary and next engineering work
 
 1. Issuer location approved: host-owned composition (above).
 2. Token format approved: JWT-first, RFC 9068, RS256 and format-independent contracts (above).
 3. Token issuance flow approved: OAuth client_credentials with client_secret_basic initially; higher-assurance private_key_jwt deferred pending demand (above).
-4. Lifecycle and validation proposed: hybrid JWT verification and live authorization, five-minute configurable TTL, exact credential provenance, current grants, host-owned key rotation, no initial per-token persistence (above). Await owner approval.
-5. Define customer delegation boundary with Backend: machine proof alone does not authorize customer operations. Customer proof and resource ownership are Backend-owned. Generic package must not know bookings, customers, channels or business concepts.
+4. Lifecycle and validation: use the standards-based hybrid approach above as engineering direction; ordinary defaults and persistence details are delegated to implementation review, not individually owner-approved.
+5. Customer delegation boundary: machine proof alone does not authorize customer operations. Customer proof and resource ownership are Backend-owned. Generic package must not know bookings, customers, channels or business concepts. Detailed customer authorization and any need for standardized delegation belong to Backend stage B; do not add a bespoke delegation protocol to this package speculatively.
 
 ## Required spike and acceptance before implementation
 
@@ -61,7 +65,7 @@ References: [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.html), [RFC 8725](
 - Verify standard client credentials libraries and resource indicator support before writing an issuer; use mature crypto/token libraries, not custom crypto. Do not claim MCP OAuth compliance without applicable metadata, resource/audience and protocol tests.
 - Test existing HMAC regression, exact credential identity, revoke/expire/rotate during issued token lifetime, permission narrowing, wrong issuer/audience/type, missing or malformed credentials, replay according to flow (bearer tokens are replayable by possession), concurrent PostgreSQL persistence if used, no secret leakage, no cross-resource authorization. Explicitly test grant reduction and no token privilege escalation.
 - Run make check, make release-check and relevant consumer tests; document CI and operator evidence. No release or production deployment without separate acceptance.
-- Keep work incremental; no Customer, Backend or Agent runtime change in Stage 13. Once decisions are accepted, finalize the next small implementation slice.
+- Keep work incremental; no Customer, Backend or Agent runtime change in Stage 13. Proceed to the compatibility/library spike and the smallest tested implementation slice after documenting results; no additional routine design approvals are required. Do not mark Stage 13 accepted until its gates have evidence.
 
 ## References
 
