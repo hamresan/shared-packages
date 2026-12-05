@@ -247,7 +247,7 @@ hooks and caching.
 
 **Status: IN REVIEW — architecture proposal only**
 
-See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md). Resolve issuer location, token format, authentication flow, grant and credential lifecycle, and customer delegation boundary sequentially. Verify actual dependencies and compatibility, baseline and security tests before runtime implementation. No Booking-specific concepts in this package.
+See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md). Issuer location, JWT-first format and standard client credentials flow are agreed. Apply recommended standards and mature libraries; ordinary lifecycle, validation and implementation details are delegated to engineering review. Escalate only material trade-offs. Keep customer delegation in the consuming host. Verify actual dependencies and compatibility, baseline and security tests before runtime implementation. No Booking-specific concepts in this package.
 
 ## Proposed follow-on stages (not started)
 
