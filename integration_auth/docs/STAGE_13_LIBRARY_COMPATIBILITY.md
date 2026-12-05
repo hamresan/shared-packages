@@ -1,0 +1,11 @@
+# Stage 13 — Library selection and compatibility evidence
+
+2026-12-05: baseline CI failed on 32 strict Pyright TestClient diagnostics after resolving Starlette 1.10.0, whose TestClient typing requires httpx2. Added httpx2 only to test dependencies in commit 89c6833. Integration Auth CI run 47498167149 passed make check (214 tests, 99% coverage, strict Pyright zero errors, build). Installed-wheel release gate has not been rerun.
+
+PyJWT selected for the optional JWT adapter: existing identity package already uses it, and both consumer uv.lock files resolve PyJWT 2.15.1. Use PyJWT[crypto] with RS256, not a custom signing implementation. Keep the package's existing base install free of this extra. RFC 9068 and RFC 8725 define the relevant validation profile. This first crypto slice tests actual RSA signing/verification and deliberately does not authenticate a client or authorize an operation. Private claims integration_credential_id and integration_resource_scopes are package-specific, not standardized OAuth claims; the host must validate resource relationships and current authority.
+
+Backend lock: FastMCP 4.2.4, Authlib 1.9.10, joserfc 1.8.0. Agent lock: FastMCP 4.1.8, Authlib 1.9.5, joserfc 1.8.0. Authlib provides standard OAuth client and server primitives, but its documented authorization-server integrations are Flask/Django; an async FastAPI endpoint integration and RFC 8707 resource binding still require an executable spike before choosing the endpoint composition. FastMCP 4 supports client_credentials, but real HTTP transport, live authorization, token expiry, scope and reconnect acceptance against the actual pinned versions remains open. No runtime FastMCP dependency in integration_auth.
+
+Next: first crypto PR tests, then compatible purpose-specific OAuth credential model and authorized issue/live validation; actual OAuth/FastMCP transport spike remains a gate before endpoint release. Keep Stage 13 in review until evidence is collected. No production enablement.
+
+References: [PyJWT API](https://pyjwt.readthedocs.io/en/stable/api.html), [Authlib authorization server](https://docs.authlib.org/en/stable/oauth2/authorization-server/), [Starlette TestClient](https://starlette.dev/testclient/), [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.html), [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html).

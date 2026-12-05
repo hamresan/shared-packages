@@ -249,8 +249,13 @@ hooks and caching.
 
 See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md). Issuer location, JWT-first format and standard client credentials flow are agreed. Apply recommended standards and mature libraries; ordinary lifecycle, validation and implementation details are delegated to engineering review. Escalate only material trade-offs. Keep customer delegation in the consuming host. Verify actual dependencies and compatibility, baseline and security tests before runtime implementation. No Booking-specific concepts in this package.
 
+## Stage 14 — Minimal reusable machine-token implementation
+
+**Status: IN REVIEW — first crypto slice only; Stage 13 transport acceptance pending**
+
+14.1: format-independent machine claims and signer/verifier contracts; optional PyJWT RS256 adapter, trusted key IDs, exact audience/issuer, standard access-token type and claims, and real RSA negative tests. This slice is not an authenticated token endpoint or live authorization. 14.2: purpose-specific client credentials and persistence/provisioning. 14.3: authorized issuance and live validation. Do not expose tokens to untrusted clients until all applicable gates pass.
+
 ## Proposed follow-on stages (not started)
 
-- Stage 14 — Minimal reusable issuance and validation capabilities or selected external-provider integration, after Stage 13 approval.
 - Stage 15 — Host transport composition and real MCP compatibility acceptance; retain existing HMAC support.
 - Stage 16 — Security, PostgreSQL/consumer regression and package release-readiness acceptance. Version 0.2.0 is a candidate, not a release claim.
