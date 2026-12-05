@@ -38,7 +38,14 @@ from integration_auth.application.services.authentication.authenticate_oauth_cli
     AuthenticateOAuthClientService,
 )
 
+from integration_auth.application.services.tokens import (
+    AuthenticateMachineAccessTokenService,
+    IssueMachineAccessTokenService,
+)
+
 __all__ = (
+    "AuthenticateMachineAccessTokenService",
+    "IssueMachineAccessTokenService",
     "AuthenticatedOAuthClient",
     "AuthenticateOAuthClientService",
     "InvalidOAuthClientError",
