@@ -139,7 +139,7 @@ jobs:
           python-version: "3.12"
       - name: Install existing Identity and Integration Auth host example
         run: |
-          python -m pip install -e ./identity -e ./integration_auth -e './examples/multi_auth_host_consumer[test]'
+          python -m pip install -e ./notification -e ./identity -e ./integration_auth -e './examples/multi_auth_host_consumer[test]'
       - name: Run existing multi-auth consumer tests
         working-directory: examples/multi_auth_host_consumer
         run: make check
