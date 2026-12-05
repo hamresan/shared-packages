@@ -32,9 +32,8 @@ async def main() -> None:
             await connection.execute(text("INSERT INTO host_fixture VALUES (1)"))
         sessions = async_sessionmaker(engine, expire_on_commit=False)
         client = IntegrationClientId("legacy-client")
-        await SqlAlchemyIntegrationClientRepository(
-            sessions, IntegrationClientRecordMapper()
-        ).add(IntegrationClient(client))
+        clients = SqlAlchemyIntegrationClientRepository(sessions, IntegrationClientRecordMapper())
+        await clients.add(IntegrationClient(client))
         await SqlAlchemyIntegrationCredentialRepository(
             sessions, IntegrationCredentialRecordMapper()
         ).add(
