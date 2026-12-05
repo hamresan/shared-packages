@@ -3,9 +3,7 @@
 from sqlalchemy import Index, LargeBinary
 from sqlalchemy.orm import Mapped, mapped_column
 
-from integration_auth.infrastructure.persistence.sqlalchemy.models.credential_metadata_record import (
-    CredentialMetadataRecord,
-)
+from .credential_metadata_record import CredentialMetadataRecord
 
 
 class IntegrationCredentialRecord(CredentialMetadataRecord):

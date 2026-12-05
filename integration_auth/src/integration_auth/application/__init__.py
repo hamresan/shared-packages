@@ -15,6 +15,7 @@ from integration_auth.application.errors import (
     IntegrationClientNotFoundError,
     IntegrationProvisioningError,
     InvalidIntegrationSignatureError,
+    InvalidOAuthClientError,
     NoUsableCredentialError,
     ProvisioningClientNotFoundError,
     ProvisioningCredentialNotFoundError,
@@ -33,8 +34,6 @@ from integration_auth.application.services import (
     RotateCredentialService,
     UpdateIntegrationClientGrantsService,
 )
-
-from integration_auth.application.errors.authentication import InvalidOAuthClientError
 from integration_auth.application.services.authentication.authenticate_oauth_client import (
     AuthenticateOAuthClientService,
 )

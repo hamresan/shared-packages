@@ -5,7 +5,6 @@ from integration_auth.infrastructure.security.generators import (
     UuidIntegrationClientIdGenerator,
     UuidIntegrationCredentialIdGenerator,
 )
-
 from integration_auth.infrastructure.security.oauth_client_secret import (
     OAuthClientSecretGenerator,
     OAuthClientSecretHasher,

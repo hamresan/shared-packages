@@ -9,9 +9,7 @@ from integration_auth.domain.value_objects.identifiers import (
     IntegrationClientId,
     IntegrationCredentialId,
 )
-from integration_auth.infrastructure.persistence.sqlalchemy.models.credential_metadata_record import (
-    CredentialMetadataRecord,
-)
+from ..models.credential_metadata_record import CredentialMetadataRecord
 
 
 class CredentialMetadataMapper:

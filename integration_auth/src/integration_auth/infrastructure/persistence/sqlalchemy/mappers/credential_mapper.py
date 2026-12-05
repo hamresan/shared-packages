@@ -4,12 +4,11 @@ from integration_auth.application.security.protected_credential_secret import (
     ProtectedCredentialSecret,
 )
 from integration_auth.domain.entities.integration_credential import IntegrationCredential
-from integration_auth.infrastructure.persistence.sqlalchemy.mappers.credential_metadata_mapper import (
-    CredentialMetadataMapper,
-)
 from integration_auth.infrastructure.persistence.sqlalchemy.models.credential_record import (
     IntegrationCredentialRecord,
 )
+
+from .credential_metadata_mapper import CredentialMetadataMapper
 
 
 class IntegrationCredentialRecordMapper(CredentialMetadataMapper):

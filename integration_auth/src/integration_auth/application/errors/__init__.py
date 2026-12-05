@@ -4,6 +4,7 @@ from integration_auth.application.errors.authentication import (
     IntegrationAuthenticationError,
     IntegrationClientNotFoundError,
     InvalidIntegrationSignatureError,
+    InvalidOAuthClientError,
     NoUsableCredentialError,
 )
 from integration_auth.application.errors.authorization import IntegrationAuthorizationError
@@ -24,6 +25,7 @@ __all__ = (
     "IntegrationClientNotFoundError",
     "IntegrationProvisioningError",
     "InvalidIntegrationSignatureError",
+    "InvalidOAuthClientError",
     "NoUsableCredentialError",
     "ProvisioningClientNotFoundError",
     "ProvisioningCredentialNotFoundError",

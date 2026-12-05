@@ -5,12 +5,9 @@ from integration_auth.application.security.protected_credential_secret import (
 )
 from integration_auth.domain.entities import IntegrationCredential
 from integration_auth.domain.enums import CredentialDirection
-from integration_auth.infrastructure.persistence.sqlalchemy.mappers.credential_metadata_mapper import (
-    CredentialMetadataMapper,
-)
-from integration_auth.infrastructure.persistence.sqlalchemy.models.oauth_client_credential_record import (
-    OAuthClientCredentialRecord,
-)
+
+from ..models.oauth_client_credential_record import OAuthClientCredentialRecord
+from .credential_metadata_mapper import CredentialMetadataMapper
 
 
 class OAuthClientCredentialRecordMapper(CredentialMetadataMapper):

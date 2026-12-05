@@ -15,16 +15,13 @@ from integration_auth.application.security.protected_credential_secret import (
 from integration_auth.domain.entities import IntegrationCredential
 from integration_auth.domain.enums import CredentialDirection, CredentialStatus
 from integration_auth.domain.value_objects import IntegrationClientId, IntegrationCredentialId
-from integration_auth.infrastructure.persistence.sqlalchemy.mappers.oauth_client_credential_mapper import (
-    OAuthClientCredentialRecordMapper,
-)
 from integration_auth.infrastructure.persistence.sqlalchemy.models.client_record import (
     IntegrationClientRecord,
 )
-from integration_auth.infrastructure.persistence.sqlalchemy.models.oauth_client_credential_record import (
-    OAuthClientCredentialRecord,
-)
 from integration_auth.infrastructure.persistence.sqlalchemy.session import AsyncSessionFactory
+
+from ..mappers.oauth_client_credential_mapper import OAuthClientCredentialRecordMapper
+from ..models.oauth_client_credential_record import OAuthClientCredentialRecord
 
 
 async def lock_client(session: AsyncSession, client_id: IntegrationClientId) -> None:
@@ -111,18 +108,19 @@ class SqlAlchemyOAuthClientCredentialRepository(
                 .with_for_update()
             )
             records = (await session.execute(statement)).scalars().all()
-            current = {
-                record.credential_id: record
-                for record in records
-                if self._mapper.to_domain(record).status is CredentialStatus.ACTIVE
-                and record.issued_at.replace(tzinfo=None)
-                <= new_credential.issued_at.replace(tzinfo=None)
-                and (
-                    record.expires_at is None
-                    or record.expires_at.replace(tzinfo=None)
-                    > new_credential.issued_at.replace(tzinfo=None)
-                )
-            }
+            current: dict[str, OAuthClientCredentialRecord] = {}
+            for record in records:
+                existing = self._mapper.to_domain(record)
+                if existing.status is not CredentialStatus.ACTIVE:
+                    continue
+                if existing.issued_at > new_credential.issued_at:
+                    continue
+                if (
+                    existing.expires_at is not None
+                    and existing.expires_at <= new_credential.issued_at
+                ):
+                    continue
+                current[record.credential_id] = record
             proposed = {item.credential_id.value: item for item in previous_credentials}
             if set(current) != set(proposed) or len(proposed) != len(previous_credentials):
                 raise ValueError("Stale OAuth rotation; reload credentials before retrying")

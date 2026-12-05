@@ -4,15 +4,16 @@ from integration_auth.application.contracts.authentication.oauth_client_secret_v
     OAuthClientSecretVerifier,
 )
 from integration_auth.domain.value_objects import IntegrationCredentialId
-from integration_auth.infrastructure.persistence.sqlalchemy.models.oauth_client_credential_record import (
-    OAuthClientCredentialRecord,
-)
 from integration_auth.infrastructure.persistence.sqlalchemy.session import AsyncSessionFactory
 from integration_auth.infrastructure.security.oauth_client_secret import OAuthClientSecretHasher
 
+from ..models.oauth_client_credential_record import OAuthClientCredentialRecord
+
 
 class SqlAlchemyOAuthClientSecretVerifier(OAuthClientSecretVerifier):
-    def __init__(self, session_factory: AsyncSessionFactory, hasher: OAuthClientSecretHasher) -> None:
+    def __init__(
+        self, session_factory: AsyncSessionFactory, hasher: OAuthClientSecretHasher
+    ) -> None:
         self._session_factory = session_factory
         self._hasher = hasher
 
