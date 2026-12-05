@@ -109,8 +109,13 @@ async def main() -> None:
         denied = await client.call_tool("managed_probe", {}, raise_on_error=False)
         assert denied.is_error
         assert (await client.call_tool("probe", {})).content[0].text == "ok"
+        denied_resource = await client.call_tool("other_resource_probe", {}, raise_on_error=False)
+        assert denied_resource.is_error
     # Reconnect using same issued JWT; current grants remain narrowed.
     async with Client(RESOURCE, auth=token) as client:
+        # Cache tool schemas before self-revocation: the SDK may otherwise list tools
+        # again after a successful mutation, which must correctly receive 401.
+        assert any(tool.name == "revoke_self" for tool in await client.list_tools())
         denied = await client.call_tool("managed_probe", {}, raise_on_error=False)
         assert denied.is_error
         assert (await client.call_tool("revoke_self", {})).content[0].text == "revoked"

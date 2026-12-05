@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.asymmetric.rsa import generate_private_key
 from fastmcp import FastMCP
 from fastmcp.server.auth import AccessToken, RemoteAuthProvider, TokenVerifier
 from fastmcp.server.dependencies import get_access_token
+from fastmcp.exceptions import ToolError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -23,7 +24,10 @@ from integration_auth.application import (
     RevokeCredentialService,
 )
 from integration_auth.application.contracts.tokens import MachineTokenAuthenticator
-from integration_auth.application.errors import InvalidMachineAccessTokenError
+from integration_auth.application.errors import (
+    IntegrationAuthorizationError,
+    InvalidMachineAccessTokenError,
+)
 from integration_auth.application.mappers.authentication import IntegrationPrincipalMapper
 from integration_auth.application.mappers.time import UnixTimestampMapper
 from integration_auth.application.mappers.tokens import MachineTokenClaimsFactory
@@ -206,13 +210,16 @@ async def main() -> None:
     async def discovery(request: Request) -> JSONResponse:
         return metadata.response()
 
-    async def authorize(permission: Permission):
+    async def authorize(permission: Permission, resource: IntegrationResource = TARGET):
         # Never authorize from stale transport scope or session identity alone.
         access = get_access_token()
         if access is None:
-            raise ValueError("Missing authenticated machine")
-        current = await live.authenticate(access.token)
-        authorizer.require(principal=current.principal, permission=permission, resource=TARGET)
+            raise ToolError("Access denied")
+        try:
+            current = await live.authenticate(access.token)
+            authorizer.require(principal=current.principal, permission=permission, resource=resource)
+        except (InvalidMachineAccessTokenError, IntegrationAuthorizationError):
+            raise ToolError("Access denied") from None
         return current
 
     @server.tool
@@ -230,6 +237,11 @@ async def main() -> None:
     async def managed_probe() -> str:
         await authorize(MANAGE)
         return "managed"
+
+    @server.tool
+    async def other_resource_probe() -> str:
+        await authorize(READ, IntegrationResource("fixture", "two"))
+        return "must not be reached"
 
     @server.tool
     async def revoke_self() -> str:
