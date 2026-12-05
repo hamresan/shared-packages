@@ -7,7 +7,8 @@ from pathlib import Path
 import httpx
 from authlib.integrations.httpx_client import AsyncOAuth2Client
 from fastmcp import Client
-from fastmcp.client.auth import ClientCredentialsOAuthProvider
+from mcp.shared.auth import OAuthMetadata
+from pydantic import ValidationError
 
 ISSUER = "https://127.0.0.1:18766"
 RESOURCE = ISSUER + "/mcp"
@@ -57,6 +58,19 @@ async def main() -> None:
         assert as_meta["issuer"] == ISSUER
         assert as_meta["token_endpoint"] == ISSUER + "/token"
         assert as_meta["grant_types_supported"] == ["client_credentials"]
+        assert "authorization_endpoint" not in as_meta
+        # The pinned SDK currently requires a field RFC 8414 permits this server to omit.
+        # Do not advertise an unsupported endpoint or bypass issuer validation.
+        try:
+            OAuthMetadata.model_validate(as_meta)
+        except ValidationError as error:
+            assert any(
+                item["loc"] == ("authorization_endpoint",) and item["type"] == "missing"
+                for item in error.errors()
+            )
+            print("KNOWN SDK LIMITATION: client-credentials-only metadata rejected")
+        else:
+            print("SDK metadata model accepts client-credentials-only profile")
         resource_meta = (
             await http.get(ISSUER + "/.well-known/oauth-protected-resource/mcp")
         ).json()
@@ -80,14 +94,13 @@ async def main() -> None:
     await reject("invalid-token", 401)
     await reject(await fetch("probe.other"), 403)
 
-    auth = ClientCredentialsOAuthProvider(
-        client_id=CLIENT, client_secret=SECRET, scopes=["probe.read"], issuer=ISSUER
-    )
-    async with Client(RESOURCE, auth=auth) as client:
+    # Host-configured token endpoint and issuer, checked against discovered metadata above.
+    # The existing Agent already takes a Bearer token; no native-discovery dependency.
+    async with Client(RESOURCE, auth=await fetch("probe.read")) as client:
         result = await client.call_tool("probe", {})
         assert not result.is_error
         assert result.content[0].text == "ok"
-    print("PASS: native FastMCP metadata discovery and HTTPS client_credentials")
+    print("PASS: HTTPS metadata discovery, Authlib client_credentials and FastMCP Bearer")
 
     token = await fetch("probe.read probe.manage")
     async with Client(RESOURCE, auth=token) as client:
