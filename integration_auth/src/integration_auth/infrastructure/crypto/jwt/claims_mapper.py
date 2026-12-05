@@ -78,7 +78,9 @@ class JwtClaimsMapper:
             issuer=require_string(payload["iss"]),
             audience=require_string(payload["aud"]),
             client_id=client_id,
-            credential_id=IntegrationCredentialId(require_string(payload["integration_credential_id"])),
+            credential_id=IntegrationCredentialId(
+                require_string(payload["integration_credential_id"])
+            ),
             token_id=require_string(payload["jti"]),
             issued_at=issued_at,
             expires_at=expires_at,
