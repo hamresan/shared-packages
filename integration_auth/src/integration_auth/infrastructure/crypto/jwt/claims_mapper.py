@@ -25,8 +25,7 @@ REQUIRED_CLAIMS = (
 )
 
 
-def require_string(payload: Mapping[str, object], name: str) -> str:
-    value = payload[name]
+def require_string(value: object) -> str:
     if not isinstance(value, str) or not value or value != value.strip():
         raise ValueError("Invalid string claim")
     return value
@@ -57,8 +56,8 @@ class JwtClaimsMapper:
         }
 
     def from_payload(self, payload: Mapping[str, object]) -> MachineAccessTokenClaims:
-        client_id = IntegrationClientId(require_string(payload, "client_id"))
-        if require_string(payload, "sub") != client_id.value:
+        client_id = IntegrationClientId(require_string(payload["client_id"]))
+        if require_string(payload["sub"]) != client_id.value:
             raise ValueError("Machine subject does not match client")
         issued_at = require_timestamp(payload, "iat")
         expires_at = require_timestamp(payload, "exp")
@@ -72,17 +71,15 @@ class JwtClaimsMapper:
         if not isinstance(raw_scopes, list):
             raise ValueError("Invalid resource scope claim")
         scopes = frozenset(
-            IntegrationScope.from_value(require_string({"scope": value}, "scope"))
+            IntegrationScope.from_value(require_string(value))
             for value in cast(list[object], raw_scopes)
         )
         return MachineAccessTokenClaims(
-            issuer=require_string(payload, "iss"),
-            audience=require_string(payload, "aud"),
+            issuer=require_string(payload["iss"]),
+            audience=require_string(payload["aud"]),
             client_id=client_id,
-            credential_id=IntegrationCredentialId(
-                require_string(payload, "integration_credential_id")
-            ),
-            token_id=require_string(payload, "jti"),
+            credential_id=IntegrationCredentialId(require_string(payload["integration_credential_id"])),
+            token_id=require_string(payload["jti"]),
             issued_at=issued_at,
             expires_at=expires_at,
             permissions=permissions,

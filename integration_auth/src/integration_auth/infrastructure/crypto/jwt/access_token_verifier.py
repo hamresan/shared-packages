@@ -10,7 +10,10 @@ from jwt.exceptions import PyJWTError
 from integration_auth.application.contracts.tokens import AccessTokenVerifier
 from integration_auth.application.dto.tokens import MachineAccessTokenClaims
 from integration_auth.application.errors.tokens import InvalidMachineAccessTokenError
-from integration_auth.infrastructure.crypto.jwt.claims_mapper import REQUIRED_CLAIMS, JwtClaimsMapper
+from integration_auth.infrastructure.crypto.jwt.claims_mapper import (
+    REQUIRED_CLAIMS,
+    JwtClaimsMapper,
+)
 
 
 class JwtAccessTokenVerifier(AccessTokenVerifier):
@@ -29,8 +32,7 @@ class JwtAccessTokenVerifier(AccessTokenVerifier):
         if not issuer or not audience or not public_keys:
             raise ValueError("Issuer, audience and trusted keys are required")
         if any(
-            not kid or kid != kid.strip() or key.key_size < 2048
-            for kid, key in public_keys.items()
+            not kid or kid != kid.strip() or key.key_size < 2048 for kid, key in public_keys.items()
         ):
             raise ValueError("Invalid verification key configuration")
         if max_lifetime_seconds <= 0 or not 0 <= leeway_seconds <= 30:

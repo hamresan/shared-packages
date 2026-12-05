@@ -125,7 +125,9 @@ def test_rejects_invalid_headers(
     verifier: JwtAccessTokenVerifier,
     headers: dict[str, object],
 ) -> None:
-    token = jwt.encode(JwtClaimsMapper().to_payload(claims), key, algorithm="RS256", headers=headers)
+    token = jwt.encode(
+        JwtClaimsMapper().to_payload(claims), key, algorithm="RS256", headers=headers
+    )
     with pytest.raises(InvalidMachineAccessTokenError):
         verifier.verify(token)
 
