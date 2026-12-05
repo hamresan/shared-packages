@@ -9,6 +9,7 @@ from integration_auth.domain.value_objects.identifiers import (
     IntegrationClientId,
     IntegrationCredentialId,
 )
+
 from ..models.credential_metadata_record import CredentialMetadataRecord
 
 

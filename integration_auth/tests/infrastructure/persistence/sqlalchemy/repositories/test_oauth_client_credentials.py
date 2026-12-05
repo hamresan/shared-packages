@@ -23,7 +23,9 @@ from integration_auth.infrastructure.persistence.sqlalchemy import (
     IntegrationCredentialRecordMapper,
     SqlAlchemyIntegrationCredentialRepository,
 )
-from integration_auth.infrastructure.persistence.sqlalchemy.models import OAuthClientCredentialRecord
+from integration_auth.infrastructure.persistence.sqlalchemy.models import (
+    OAuthClientCredentialRecord,
+)
 from tests.support.infrastructure.persistence.sqlalchemy.database import SqlAlchemyTestDatabase
 from tests.support.infrastructure.persistence.sqlalchemy.oauth_credential_harness import (
     OAuthCredentialHarness,
