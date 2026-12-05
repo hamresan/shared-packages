@@ -220,7 +220,7 @@ own actor abstraction, and downstream host services depend only on that host-own
 
 ## Stage 12 — Security hardening and release readiness
 
-**Status: IN REVIEW**
+**Status: IMPLEMENTATION MERGED** ([PR #76](https://github.com/hamresan/shared-packages/pull/76)); documentation #77 and cleanup #78 merged. Fresh release/production acceptance is not claimed.
 
 Hardening review covers:
 
@@ -241,3 +241,16 @@ No new authentication protocol or storage provider is introduced in this stage.
 
 Optional future work remains demand-driven: Ed25519, Redis replay stores, key identifiers, audit
 hooks and caching.
+
+
+## Stage 13 — Machine access token architecture and baseline
+
+**Status: IN REVIEW — architecture proposal only**
+
+See [Stage 13 architecture review](docs/STAGE_13_MACHINE_TOKEN_ARCHITECTURE.md). Resolve issuer location, token format, authentication flow, grant and credential lifecycle, and customer delegation boundary sequentially. Verify actual dependencies and compatibility, baseline and security tests before runtime implementation. No Booking-specific concepts in this package.
+
+## Proposed follow-on stages (not started)
+
+- Stage 14 — Minimal reusable issuance and validation capabilities or selected external-provider integration, after Stage 13 approval.
+- Stage 15 — Host transport composition and real MCP compatibility acceptance; retain existing HMAC support.
+- Stage 16 — Security, PostgreSQL/consumer regression and package release-readiness acceptance. Version 0.2.0 is a candidate, not a release claim.
